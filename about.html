@@ -2,82 +2,119 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>關於我們｜馬照跑</title>
-<meta name="description" content="馬照跑係 JOUR460 小組專題：用可以玩嘅方式，降低年輕人認識香港跑馬文化嘅門檻。">
+<meta name="description" content="馬照跑係 JOUR460 新聞系小組互動專題：由沙田馬場實地採風出發，帶年輕人同旅客讀懂香港跑馬文化。">
 <link rel="icon" href="assets/favicon.svg">
+<link rel="preload" as="image" href="assets/racer.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/utility-polish.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="about">
 <main id="main">
-  <header class="page-hero wrap">
-    <p class="kicker"><span class="saddle">★</span>About Us</p>
-    <h1>關於我們</h1>
-    <p class="lead">「馬照跑」取自「馬照跑、舞照跳」。跑馬文化一直都在，每個星期照常上演；我哋希望新一代都可以用自己嘅方式「照跑」。</p>
+  <!-- 報刊式雙細線報眉（取代千篇一律嘅黃方塊 Kicker） -->
+  <header class="bs-masthead">
+    <div class="bs-meta-bar">
+      <span>JOUR460 · 香港樹仁大學新聞與傳播學系專題</span>
+      <span>SHA TIN FIELD REPORT · DEC 2026</span>
+    </div>
+    <h1>關於《馬照跑》</h1>
   </header>
-  <section class="wrap grid g2">
-    <div class="card"><p class="kicker" style="margin-bottom:6px">使命 Mission</p><p style="margin:0">以可以「玩」嘅方式，降低年輕人認識香港跑馬文化嘅門檻：睇得明術語、睇穿賭局、敢自己行入馬場。</p></div>
-    <div class="card"><p class="kicker" style="margin-bottom:6px">願景 Vision</p><p style="margin:0">令「去一次快活谷」成為年輕人同旅客認識香港嘅一個入口，而跑馬被理解為文化，唔只係賭博。</p></div>
+
+  <!-- 非對稱雙欄編輯導言（拿掉「使命／願景」企業罐頭黑卡片） -->
+  <section class="bs-lead-grid" aria-label="專題緣起">
+    <div class="bs-lead-main">
+      <p>「馬照跑、舞照跳」幾乎係每個香港人都聽過嘅一句話，但對唔少年輕一代同外地旅客嚟講，馬場仍然係一個「好似好近、又唔知點行入去」嘅地方——未入場就先被馬經術語同賭博標籤嚇退。</p>
+      <p>我哋想做嘅，唔係一份高高在上嘅百科全書，而係一張可以邊玩邊讀嘅入門紙：用六十秒零真錢教學賽睇懂獨贏與抽水，喺二十四顆名駒星空讀懂血統與本地騎練傳承，再親手整張入場卡，用十蚊港幣行入快活谷或者沙田馬場，聽一次真實嘅馬蹄聲。</p>
+    </div>
+    <dl class="bs-lead-side" style="margin:0">
+      <div class="bs-note-item">
+        <dt>實地考察 FIELDWORK</dt>
+        <dd>2026 年 12 月親赴沙田馬場拍攝公眾席入閘、沙圈綵衣、終點拱門衝線及歷史馬票展品，記錄真實馬場日常。</dd>
+      </div>
+      <div class="bs-note-item">
+        <dt>編輯立場 EDITORIAL NOTE</dt>
+        <dd>本專題僅作香港跑馬文化與歷史介紹，不提供任何投注服務；遊戲純用免費虛擬籌碼，鼓勵理性觀賽。</dd>
+      </div>
+    </dl>
   </section>
+
+  <!-- 非對稱一大二小沙田實拍特輯 -->
   <section class="section wrap" aria-labelledby="fieldTitle">
-    <p class="kicker"><span class="saddle">實地採風</span>SHA TIN FIELD SHOOT · DEC 2026</p>
-    <h2 id="fieldTitle">沙田馬場實地考察與拍攝紀實</h2>
-    <p class="sub">為確保網站呈現真實的香港跑馬文化，小組親赴沙田馬場實地拍攝賽事衝線、沙圈綵衣、歷史馬票展品與公眾席入場體驗。</p>
-    <div class="field-grid g3" style="margin-bottom:20px">
-      <figure class="field-card">
-        <video controls preload="metadata" playsinline poster="media/shatin/finish-arch-gallop.jpg">
+    <div class="bs-meta-bar" style="margin-bottom:24px">
+      <span id="fieldTitle">沙田馬場實地採風紀實</span>
+      <span>FIG. 01 — 06 · ORIGINAL FOOTAGE</span>
+    </div>
+    <div class="bs-feature-grid" style="margin-bottom:32px">
+      <figure class="field-card" style="border-top:0;padding-top:0">
+        <video controls preload="none" playsinline poster="media/shatin/finish-arch-gallop.jpg">
           <source src="media/shatin/finish-sprint.mp4" type="video/mp4">
         </video>
-        <figcaption><span class="field-tag">影片 · 終點衝線</span><strong>沙田終點拱門衝刺實錄</strong></figcaption>
+        <figcaption>
+          <span class="field-tag">FIG. 01 · 17s 原聲實錄</span>
+          <strong>沙田終點拱門最後直路衝刺</strong>
+          <p class="note">由大屏幕追影搖鏡至馬群穿過黃色「沙田馬場」終點拱門與計時牌，完整保留現場觀眾粵語歡呼聲。</p>
+        </figcaption>
       </figure>
-      <figure class="field-card">
-        <video controls preload="metadata" playsinline poster="media/shatin/shatin-sunset-wide.jpg">
-          <source src="media/shatin/sunset-loop.mp4" type="video/mp4">
-        </video>
-        <figcaption><span class="field-tag">影片 · 紫霞黃昏</span><strong>黃昏草地奔騰與大屏幕</strong></figcaption>
-      </figure>
-      <figure class="field-card">
-        <video controls preload="metadata" playsinline poster="media/shatin/paddock-wide.jpg">
-          <source src="media/shatin/paddock-silks.mp4" type="video/mp4">
-        </video>
-        <figcaption><span class="field-tag">影片 · 沙圈綵衣</span><strong>騎師上馬亮相與現場廣播</strong></figcaption>
-      </figure>
+      <div class="bs-feature-stack">
+        <figure class="field-card">
+          <video controls preload="none" playsinline poster="media/shatin/paddock-wide.jpg">
+            <source src="media/shatin/paddock-silks.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <span class="field-tag">FIG. 02 · 37s 沙圈實拍</span>
+            <strong>騎師著綵衣上馬亮相與現場廣播</strong>
+          </figcaption>
+        </figure>
+        <figure class="field-card">
+          <video controls preload="none" playsinline poster="media/shatin/shatin-sunset-wide.jpg">
+            <source src="media/shatin/sunset-loop.mp4" type="video/mp4">
+          </video>
+          <figcaption>
+            <span class="field-tag">FIG. 03 · 7s 紫霞黃昏</span>
+            <strong>沙田草地黃昏奔騰與巨型大屏幕</strong>
+          </figcaption>
+        </figure>
+      </div>
     </div>
+
     <div class="field-grid g3">
       <figure class="field-card">
         <img src="media/shatin/horse-of-year-wall.jpg" alt="沙田馬場香港馬王榮譽牆實拍" loading="lazy">
-        <figcaption><span class="field-tag">實拍 · 榮譽牆</span><strong>香港馬王 2013–2024 彩繪牆</strong></figcaption>
+        <figcaption><span class="field-tag">FIG. 04 · 榮譽牆</span><strong>香港馬王 2013–2024 彩繪牆</strong></figcaption>
       </figure>
       <figure class="field-card">
         <img src="media/shatin/silent-witness-statue.jpg" alt="沙田馬場精英大師銅像實拍" loading="lazy">
-        <figcaption><span class="field-tag">實拍 · 地標</span><strong>「精英大師」一比一銅像</strong></figcaption>
+        <figcaption><span class="field-tag">FIG. 05 · 馬場地標</span><strong>「精英大師」一比一銅像</strong></figcaption>
       </figure>
       <figure class="field-card">
         <img src="media/shatin/vintage-ticket-1977.jpg" alt="1977年最後馬票展櫃實拍" loading="lazy">
-        <figcaption><span class="field-tag">實拍 · 歷史展品</span><strong>1977 年「最後馬票」真品</strong></figcaption>
+        <figcaption><span class="field-tag">FIG. 06 · 歷史展品</span><strong>1977 年「最後馬票」真品</strong></figcaption>
       </figure>
     </div>
   </section>
-  <section class="section wrap" aria-labelledby="teamTitle">
-    <h2 id="teamTitle">團隊</h2>
-    <p class="sub">組員名同像素頭像待補。</p>
-    <div class="grid g3" id="team"></div>
-  </section>
+
 </main>
 <script src="assets/data.js"></script>
 <script src="assets/common.js"></script>
-<script>
-(() => {
-  const { D, $, esc, horseSVG } = window.MJPUI;
-  const silks = ['#E63946', '#2F5DFF', '#22B45A', '#FFD23F', '#9B5DE5', '#F77F00'];
-  $('#team').innerHTML = D.team.map((t, i) => `<article class="card" style="display:flex;gap:14px;align-items:flex-start"><div style="width:64px;flex:none">${horseSVG({ silk: silks[i], cap: '#F3F0E6' })}</div>
-    <div><p class="note" style="margin:0">組員 ${i + 1}：待補</p><h3 style="margin:2px 0 4px;font-size:18px">${esc(t[0])}</h3><p class="muted" style="margin:0;font-size:15px">${esc(t[1])}</p></div></article>`).join('');
-})();
-</script>
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>

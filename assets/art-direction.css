@@ -1,0 +1,108 @@
+/* 夜馬 — Happy Valley under floodlights.
+   Night black ground, floodlight ivory type, turf green, silk red and a tote-board amber for numbers.
+   The --art-* names are kept so older rules keep working: --art-paper is now the page (dark),
+   --art-ink is the text (light). Use --n-* when a rule needs an explicit night role. */
+:root {
+  --n-bg:#08090c; --n-surface:#101318; --n-raise:#181c23; --n-text:#f2eee5; --n-muted:#a39e93;
+  --n-line:rgba(242,238,229,.15); --n-line2:rgba(242,238,229,.3);
+  --n-gold:#f2c94c; --n-turf:#3ccf7e; --n-turf-deep:#0c2418; --n-silk:#e64652; --n-led:#ffb000;
+  --led:"DotGothic16","Space Grotesk",monospace;
+  --art-paper:var(--n-bg); --art-ink:var(--n-text); --art-accent:var(--n-turf);
+  --art-sky:var(--n-raise); --art-signal:var(--n-gold); --art-muted:var(--n-muted);
+  --art-line:var(--n-line); --art-ease:cubic-bezier(.22,1,.36,1);
+  --wrap:1440px; --gut:40px;
+  color-scheme:dark;
+}
+html { scroll-padding-top:90px; background:var(--n-bg); }
+html.lenis,html.lenis body { height:auto; }
+.lenis.lenis-smooth { scroll-behavior:auto!important; }
+.lenis.lenis-stopped { overflow:hidden; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior:contain; }
+body[data-page] {
+ --display:var(--body); --r-sm:2px; --r-md:2px; --r-lg:2px;
+ --bk:var(--n-bg); --card:var(--n-surface); --card2:var(--n-raise); --wh:var(--n-text); --mu:var(--n-muted);
+ --line:var(--n-line); --line2:var(--n-line2); --yel:var(--n-gold); --yel-hi:#ffdd73; --ink:#121316;
+ color:var(--n-text);
+ background:var(--n-bg);
+}
+body[data-page] h1,body[data-page] h2,body[data-page] h3 { font-family:var(--body); letter-spacing:-.035em; }
+body[data-page] h1 { background:none!important; -webkit-text-fill-color:currentColor!important; }
+body[data-page] .site-header { background:rgba(8,9,12,.82); color:var(--n-text); border:0; border-bottom:1px solid var(--n-line); box-shadow:none; backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2); }
+body[data-page] .site-header>.wrap { max-width:1600px; height:76px; padding-inline:40px; gap:26px; }
+body[data-page] .logo { color:var(--n-text); font-family:var(--body); font-weight:900; letter-spacing:-.04em; gap:9px; font-size:22px; }
+body[data-page] .brand-racer { width:42px; height:auto; image-rendering:pixelated; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .site-header .logo:hover .brand-racer { animation:race-stride .38s steps(4) 2; }
+ @keyframes race-stride { 40% { transform:translate(2px,-3px) rotate(-4deg); } 75% { transform:translate(3px,0); } }
+}
+body[data-page] .nav-top { position:relative; color:var(--n-text); padding:12px 19px; background:none; border-radius:0; font-size:17px; }
+body[data-page] .nav-top small { display:none; }
+body[data-page] .nav-top::after { content:""; position:absolute; bottom:3px; left:18px; right:18px; height:2px; background:var(--n-gold); transform:scaleX(0); transform-origin:left; transition:transform .25s var(--art-ease); }
+body[data-page] .nav-top:hover,body[data-page] .nav-top[aria-current="true"] { color:var(--n-gold); background:none; }
+body[data-page] .nav-top:hover::after,body[data-page] .nav-top[aria-current="true"]::after { transform:scaleX(1); }
+body[data-page] .tools { border-color:var(--n-line); gap:6px; }
+body[data-page] .tool-btn { background:none; border:1px solid transparent; border-radius:0; color:var(--n-text); padding:7px 9px; font-size:12px; }
+body[data-page] .tool-btn:hover { border-color:var(--n-line); background:none; }
+body[data-page] .tool-btn .count { color:inherit; border-radius:0; min-width:16px; background:none; font:500 13px/1 var(--num); }
+body[data-page] .tool-btn .count::before { content:"("; }
+body[data-page] .tool-btn .count::after { content:")"; }
+body[data-page] .nav-panel,body[data-page] .lang-menu { background:var(--n-surface); color:var(--n-text); border:1px solid var(--n-line); border-top:3px solid var(--n-gold); border-radius:0; box-shadow:0 18px 40px rgba(0,0,0,.6); backdrop-filter:none; padding:12px; }
+body[data-page] .nav-panel a { border-radius:0; padding:12px; border-bottom:1px solid var(--n-line); }
+body[data-page] .nav-panel a:last-child { border-bottom:0; }
+body[data-page] .nav-panel a span { color:var(--n-muted); font-size:13px; }
+body[data-page] .nav-panel a:hover,body[data-page] .nav-panel a[aria-current="page"],body[data-page] .lang-menu button:hover { background:rgba(242,238,229,.06); }
+body[data-page] .nav-panel a[aria-current="page"] strong { color:var(--n-gold); }
+body[data-page] .lang-menu .lang-code { color:var(--n-muted); }
+body[data-page] .lang-menu button.active .lang-code { background:var(--n-gold); color:var(--n-bg); }
+body[data-page] .lang-menu button { color:var(--n-text); border-radius:0; }
+body[data-page] .lang-menu button[aria-checked="true"] { background:var(--n-text); color:var(--n-bg); }
+body[data-page] .site-footer { position:relative; margin-top:0; background:var(--n-bg); color:var(--n-text); border-top:1px solid var(--n-line); padding:58px 0 24px; }
+body[data-page] .site-footer .wrap { max-width:1600px; }
+body[data-page] .site-footer .note,body[data-page] .site-footer .responsible { color:var(--n-muted); font-size:12px; }
+body[data-page] .site-footer nav a:hover { color:var(--n-gold); text-decoration:underline; }
+body[data-page] .site-footer nav a { color:var(--n-text); font-size:14px; }
+body[data-page] .site-footer .responsible { background:transparent; border-color:var(--n-line); }
+body[data-page] .site-footer .responsible b { color:var(--n-bg); background:var(--n-text); border:0; }
+body[data-page] .min-hero,body[data-page] .bs-masthead { background:transparent; color:var(--n-text); padding:48px 40px 36px; max-width:none; margin:0; }
+body[data-page] .min-hero h1,body[data-page] .bs-masthead h1 { font-size:clamp(44px,6.5vw,96px); font-weight:900; line-height:1.17; letter-spacing:-.055em; margin:12px 0 0; }
+body[data-page] .min-hero .tagline,body[data-page] .min-hero .kicker,body[data-page] .bs-meta-bar { color:var(--n-muted); }
+body[data-page] .bs-meta-bar { font-size:12px; border-color:var(--n-line); }
+body[data-page] .saddle { border-radius:0; background:var(--n-gold); color:var(--n-bg); border:0; box-shadow:none; }
+body[data-page] .btn { border-radius:0; box-shadow:none; transition:background .2s,transform .3s var(--art-ease); }
+body[data-page]:is([data-page="guide"],[data-page="shop"],[data-page="about"],[data-page="credits"],[data-page="tickets"]) .btn:not(.btn-ghost) { background:var(--n-gold); border-color:var(--n-gold); color:var(--n-bg); }
+body[data-page] .btn:hover { box-shadow:none; }
+body[data-page] .card,body[data-page] .panel { border-radius:0; }
+body[data-page] :focus-visible { outline:3px solid var(--n-gold); outline-offset:2px; box-shadow:0 0 0 2px var(--n-bg); border-radius:0; }
+.reading-progress { position:fixed; left:0; top:0; height:2px; width:100%; background:var(--n-gold); transform:scaleX(0); transform-origin:left; z-index:100; pointer-events:none; }
+::selection { color:var(--n-bg); background:var(--n-gold); }
+@view-transition { navigation:auto; }
+::view-transition-old(root) { animation:art-exit .26s ease both; }
+::view-transition-new(root) { animation:art-enter .55s var(--art-ease) both; }
+::view-transition-group(site-header) { animation-duration:.45s; }
+@keyframes art-exit { to { opacity:.5; transform:translateX(-1.5%); } }
+@keyframes art-enter { from { clip-path:inset(0 0 0 100%); } to { clip-path:inset(0); } }
+@media(max-width:1000px) { body[data-page] .site-header>.wrap { gap:12px; padding-inline:24px; } body[data-page] .nav-top { padding-inline:12px; } :root { --gut:24px; } }
+@media(max-width:860px) {
+ body[data-page] .site-header>.wrap { height:64px; padding-inline:20px; }
+ body[data-page] .site-header .nav { top:64px; background:var(--n-surface); color:var(--n-text); border-color:var(--n-line); box-shadow:0 20px 30px rgba(0,0,0,.6); max-height:calc(100dvh - 64px); overflow:auto; }
+ body[data-page] .nav-top { font-size:22px; padding:12px; }
+ body[data-page] .nav-panel { position:static; box-shadow:none; border:0; border-left:2px solid var(--n-gold); margin:0 12px 14px; }
+ body[data-page] .menu-btn { margin-left:auto; border:1px solid var(--n-line); }
+ body[data-page] .tools { padding-block:14px; }
+ body[data-page] .lang-menu { top:auto; bottom:calc(100% + 8px); left:0; right:auto; max-height:65dvh; overflow-y:auto; }
+ body[data-page] .tool-btn { font-size:13px; }
+ body[data-page] .min-hero,body[data-page] .bs-masthead { padding:32px 20px 26px; }
+ body[data-page] .min-hero h1,body[data-page] .bs-masthead h1 { font-size:48px; }
+ body[data-page] .min-hero .tagline { font-size:14px; }
+ body[data-page] .site-footer { padding-top:34px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ html { scroll-behavior:auto!important; }
+ ::view-transition-old(root),::view-transition-new(root),::view-transition-group(*) { animation:none!important; }
+ body[data-page] *,body[data-page] *::before,body[data-page] *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
+
+/* Only explicitly marked, below-fold content participates in the motion gate.
+   Hero headings and introductory copy remain visible before any script or import.
+   The head timeout releases this gate if the optional animation module fails. */
+.motion-pending [data-reveal] { opacity:0; }

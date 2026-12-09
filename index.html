@@ -2,107 +2,98 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
+<meta name="theme-color" content="#08090c">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>馬照跑｜香港跑馬文化互動網站</title>
-<meta name="description" content="由維港夜空俯衝入快活谷：玩一場六十秒像素賽馬，讀懂香港跑馬文化，再帶住自己嘅入場卡行入馬場。">
+<title>馬照跑｜香港跑馬文化</title>
+<meta name="description" content="由看台到賽道，走近香港嘅跑馬日常。馬場故事、人物與一場只用虛擬籌碼的教學賽。">
 <link rel="icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="home">
-<main id="main">
-  <!-- 四幕電影俯衝滾動：高空鳥瞰 → 快活谷實景與事實 → 賽事拆解 → 衝線行動 -->
-  <section class="cine-scroll" id="cineScroll" aria-label="四幕實景敘事滾動">
-    <div class="cine-sticky">
-      <div class="cine-progress" aria-hidden="true"><i id="cineProg"></i></div>
-      <a class="cine-skip" href="play.html">直接落場 →</a>
-
-      <div class="cine-layers" id="cineLayers" aria-hidden="true"></div>
-
-      <div class="cine-acts">
-        <!-- Act 1: 奔騰名駒焦點・一眼睇明網站主題與文化功能 -->
-        <div class="cine-act active" data-act="0">
-          <p class="kicker"><span class="saddle">01</span>HONG KONG HORSE RACING CULTURE</p>
-          <h1>馬照跑<span>.</span></h1>
-          <p class="cine-lead">香港跑馬文化互動網站——探索五十年名駒血統與故事、體驗零真錢 60 秒教學賽、走入快活谷百年夜色。</p>
-          <div class="cine-ctas" style="margin-top:20px;pointer-events:auto">
-            <a class="btn" href="stars.html">探索 24 顆名駒星空 →</a>
-            <a class="btn btn-ghost" href="play.html">落場體驗教學賽 →</a>
-          </div>
-          <span class="cine-scroll-cue" style="margin-top:18px">↓ 向下捲動展開四幕故事</span>
-        </div>
-
-        <!-- Act 2: 快活谷夜馬草地＋三個驚喜事實 -->
-        <div class="cine-act" data-act="1">
-          <p class="kicker"><span class="saddle">02</span>WHY HAPPY VALLEY</p>
-          <h2>唔只係賭局，<br>係香港最地道嘅夜生活。</h2>
-          <div class="cine-metrics">
-            <div class="cine-metric"><b>171.7 萬</b><span>2024/25 全季馬場入場人次</span></div>
-            <div class="cine-metric"><b>HK$10</b><span>公眾席入場費（年滿 18 歲）</span></div>
-            <div class="cine-metric"><b>1846</b><span>跑馬地百年夜色傳統</span></div>
-          </div>
-        </div>
-
-        <!-- Act 3: 賽事特寫・60 秒睇得明 -->
-        <div class="cine-act" data-act="2">
-          <p class="kicker"><span class="saddle">03</span>LEARN IN 60 SECONDS</p>
-          <h2>唔使識睇馬經，<br>落場玩一局就明。</h2>
-          <p class="cine-lead">用虛擬籌碼跑一場像素賽馬，學識獨贏、位置、連贏，順便睇穿真實抽水率。</p>
-          <div class="cine-pills">
-            <span><b>01</b>五課互動教學賽</span>
-            <span><b>02</b>公開真實抽水回報</span>
-            <span><b>03</b>零風險純虛擬籌碼</span>
-          </div>
-        </div>
-
-        <!-- Act 4: 衝線・即時行動 -->
-        <div class="cine-act" data-act="3">
-          <p class="kicker"><span class="saddle">04</span>SEE YOU AT THE GATES</p>
-          <h2>準備好行入快活谷未？</h2>
-          <div class="cine-final">
-            <div class="cine-ctas">
-              <a class="btn" href="play.html">落場玩 60 秒教學賽 →</a>
-              <a class="btn btn-ghost" href="guide.html">30 秒整你嘅入場卡 →</a>
-            </div>
-            <div class="cine-lb">
-              <h3>Leaderboard · 虛擬籌碼</h3>
-              <ol id="leaderboard"></ol>
-            </div>
-          </div>
+<main id="main" class="home-main">
+  <section class="race-opening" aria-labelledby="homeTitle">
+    <figure class="opening-film" id="openingFilm">
+      <img src="media/shatin/shatin-sunset-wide.jpg" alt="黃昏時分的沙田馬場，草地、看台與遠山。" width="1600" height="1200" fetchpriority="high">
+      <video id="homeFilm" loop muted playsinline preload="none" poster="media/shatin/shatin-sunset-wide.jpg" aria-hidden="true"></video>
+    </figure>
+    <div class="opening-masthead">
+      <h1 id="homeTitle" data-no-i18n>馬照跑</h1>
+      <p class="opening-note">由看台到賽道，<br>走近香港嘅跑馬日常。</p>
+    </div>
+    <div class="opening-foot">
+      <div class="film-desk">
+        <p class="film-location">沙田馬場 · 小組實拍</p>
+        <div class="film-controls" role="group" aria-label="現場片段">
+          <button type="button" id="filmToggle" class="film-toggle" aria-controls="homeFilm" aria-pressed="false">
+            <span class="film-toggle-label sr-only">播放現場片段</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-symbol" d="M6 3 21 12 6 21Z"/><path class="pause-symbol" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+          </button>
+          <button class="film-shot" type="button" aria-pressed="true" aria-controls="homeFilm" data-clip="sunset-loop" data-still="shatin-sunset-wide"><span data-no-i18n>01</span>黃昏入場</button>
+          <button class="film-shot" type="button" aria-pressed="false" aria-controls="homeFilm" data-clip="paddock-silks" data-still="paddock-wide"><span data-no-i18n>02</span>沙圈亮相</button>
+          <button class="film-shot" type="button" aria-pressed="false" aria-controls="homeFilm" data-clip="finish-sprint" data-still="finish-arch-gallop"><span data-no-i18n>03</span>最後直路</button>
         </div>
       </div>
-
-      <!-- 底部四幕互動進度軌＋精緻賽馬小標 -->
-      <div class="cine-rail-wrap">
-        <div class="cine-track-line">
-          <div class="cine-track-fill" id="cineFill"></div>
-          <div class="cine-horse-dot" id="cineHorse" aria-hidden="true"></div>
-        </div>
-        <div class="cine-rail" id="cineRail" role="tablist" aria-label="首頁四幕敘事">
-          <button type="button" role="tab" data-goto="0" aria-selected="true"><b>01</b><span>奔騰馬影</span></button>
-          <button type="button" role="tab" data-goto="1" aria-selected="false"><b>02</b><span>快活谷夜色</span></button>
-          <button type="button" role="tab" data-goto="2" aria-selected="false"><b>03</b><span>60 秒睇得明</span></button>
-          <button type="button" role="tab" data-goto="3" aria-selected="false"><b>04</b><span>即刻出發</span></button>
-        </div>
-      </div>
+      <a href="#fieldNotes" class="scroll-cue">馬場內外<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1v29M2 20l10 10 10-10"/></svg></a>
     </div>
   </section>
 
-  <!-- 四扇全幅手風琴全景畫廊（專責分頁導覽，零重複） -->
-  <section class="pano-section" aria-labelledby="groupsTitle">
-    <div class="pano-head">
-      <h2 id="groupsTitle">玩 · 識 · 去 · 買</h2>
-      <p class="note" style="margin:0">移上或點按畫面展開全站入口</p>
+  <section class="field-notes" id="fieldNotes" aria-labelledby="fieldTitle">
+    <div class="field-intro">
+      <h2 id="fieldTitle" data-reveal>睇馬，<br>亦睇香港。</h2>
+      <a class="race-shortcut" href="play.html"><img class="field-runner" src="assets/racer.svg" alt="" width="58" height="36">落場玩一局<span aria-hidden="true">↗</span></a>
     </div>
-    <div class="pano-accordion" id="groupCards"></div>
+    <div class="field-stories">
+      <a class="feature-story" href="story.html" data-reveal>
+        <figure><img src="media/preview/hv-night-wide.jpg" alt="高樓包圍下的跑馬地夜馬賽道。" width="1600" height="900" loading="lazy"></figure>
+        <div class="story-caption"><p>馬場故事 <span data-no-i18n>1846 — 2026</span></p><h3>兩個馬場，<br>一段香港故事。</h3><span class="image-open" aria-hidden="true">↗</span></div>
+      </a>
+      <a class="feature-story feature-story-offset" href="voices.html" data-reveal>
+        <figure><img src="media/shatin/crowd-screen.jpg" alt="沙田馬場看台上的觀眾與大屏幕。" width="1600" height="1200" loading="lazy"></figure>
+        <div class="story-caption"><p>馬場聲音 <span>訪談示範</span></p><h3>同一個看台，<br>不同的聲音。</h3><span class="image-open" aria-hidden="true">↗</span></div>
+      </a>
+    </div>
   </section>
+
+  <section class="race-invitation" aria-labelledby="raceInvitationTitle">
+    <div class="race-invitation-copy">
+      <p class="race-label">互動教學賽</p>
+      <h2 id="raceInvitationTitle" data-reveal>未識睇？<br>先落場。</h2>
+      <p>揀一匹馬，跟住一場賽事。<br>由起步、衝線，到讀懂賽果。</p>
+      <a href="play.html" class="race-cta">落場玩一局 <span aria-hidden="true">↗</span></a>
+      <p class="race-record" id="raceRecord" hidden></p><p class="race-disclaimer">像素教學賽・只用虛擬籌碼</p>
+    </div>
+    <div class="race-model-wrap"><div id="trackModel" class="track-model" role="img" aria-label="教學賽的概念賽道模型，展示橢圓跑道與終點。"><svg class="track-fallback" viewBox="0 0 800 600" aria-hidden="true"><g transform="translate(400 300) rotate(-18) scale(1 .6)" fill="none" stroke="currentColor"><rect x="-330" y="-200" width="660" height="400" rx="200" stroke-width="4"/><rect x="-310" y="-180" width="620" height="360" rx="180"/><rect x="-290" y="-160" width="580" height="320" rx="160"/><rect x="-270" y="-140" width="540" height="280" rx="140"/><path d="M100 140v60" stroke="var(--art-signal)" stroke-width="12"/><circle cx="-100" cy="175" r="12" fill="var(--art-signal)" stroke="none"/></g></svg></div></div>
+  </section>
+
+  <nav class="race-directory" aria-label="繼續行入馬場">
+    <a href="stars.html" class="directory-link" data-reveal><span class="saddle-number" data-no-i18n>01</span><h2>馬場星空</h2><span class="directory-note">人物與名駒關係圖</span><span class="directory-arrow" aria-hidden="true">↗</span></a>
+    <a href="guide.html" class="directory-link" data-reveal><span class="saddle-number" data-no-i18n>02</span><h2>入場指南</h2><span class="directory-note">自製入場卡</span><span class="directory-arrow" aria-hidden="true">↗</span></a>
+    <a href="daily.html" class="directory-link" data-reveal><span class="saddle-number" data-no-i18n>03</span><h2>每日一貼</h2><span class="directory-note">跑馬冷知識日曆</span><span class="directory-arrow" aria-hidden="true">↗</span></a>
+    <a href="shop.html" class="directory-link" data-reveal><span class="saddle-number" data-no-i18n>04</span><h2>馬場小舖</h2><span class="directory-note">綵衣概念設計</span><span class="directory-arrow" aria-hidden="true">↗</span></a>
+  </nav>
 </main>
 <script src="assets/data.js"></script>
 <script src="assets/common.js"></script>
 <script src="assets/pages/home.js"></script>
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>

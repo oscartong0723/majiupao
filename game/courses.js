@@ -577,7 +577,7 @@ export function drawProp(ctx, p, pal, now) {
         ctx.fillStyle = '#F2C94C';
         ctx.font = 'bold 10px "Space Grotesk", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('FINISH · 終點', x, y - 85);
+        ctx.fillText(window.MJP_I18N?.t('FINISH · 終點') || 'FINISH · 終點', x, y - 85, 64);
       }
       return;
     }
@@ -610,7 +610,8 @@ export function drawProp(ctx, p, pal, now) {
       ctx.fillStyle = pulse ? '#F2C94C' : '#32D273';
       ctx.font = 'bold 11px "Space Grotesk", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(pal.night ? 'HAPPY VALLEY LIVE' : 'SHA TIN RACEDAY', x, y - 59);
+      const screenTitle = pal.night ? 'HAPPY VALLEY LIVE' : 'SHA TIN RACEDAY';
+      ctx.fillText(window.MJP_I18N?.t(screenTitle) || screenTitle, x, y - 59, 108);
 
       // 8 色馬號跳動條
       const colors = ['#E63946', '#2F5DFF', '#22B45A', '#FFD23F', '#F3F0E6', '#9B5DE5', '#F77F00', '#00B4D8'];

@@ -14,9 +14,11 @@
 
   // 1. 廣東話口語 → 繁體書面語（按長詞優先順序替換）
   const HK_TO_TW = [
+    ['未識睇？', '還不熟悉賽馬？'], ['工作係點', '負責哪些工作'], ['今場係咪勇態', '本場是否狀態良好'],
+    ['有幾關鍵', '有多重要'], ['留低', '留下'], ['策騎佢', '策騎牠'], ['馬匹佢', '馬匹牠'],
     ['唔只係', '不只是'], ['唔一定', '不一定'], ['唔使識睇', '無須懂看'], ['唔使落注', '無須下注'],
     ['唔使', '無須'], ['唔同', '不同'], ['唔好對住', '請勿對著'], ['唔好', '不要'],
-    ['唔理次序', '不計名次'], ['唔理', '不論'], ['唔係', '不是'], ['唔設真實收費', '不設真實收費'],
+    ['唔理次序', '不分先後次序'], ['唔理', '不論'], ['唔係', '不是'], ['唔設真實收費', '不設真實收費'],
     ['唔設', '不設'], ['唔明或者尷尬嘅位', '不明白或尷尬的地方'], ['唔明', '不明白'],
     ['唔提供任何投注服務', '不提供任何投注服務'], ['唔提供', '不提供'], ['唔落注一樣好玩', '不下注同樣精彩'],
     ['唔再壓喺草地上', '不再遮擋草地畫面'], ['唔單止', '不僅'], ['唔急於', '不急於'],
@@ -65,6 +67,7 @@
   const T2S_SIMP = '并乱亚产享亮来例系个们伦价仪亿优储儿内两册冠凌划别删制刷刺刻则剩剪副割创剧劲动务胜势励汇区协南博却厚厉参双反发取变丛启吴吕员哑啤善单严国围园圆图团场压坛坚执报增墨壮伙夹夺奋娱学实审写宽宝将专尊寻对导层届属岛崭峦巅师帐带帮幅幕币干几广延建张强弹归当录征彻恒态悭凭忆懂应战戏户抛扫挂采探接控推拣扬换握揭挥援损摇搜搭抢摘摩折撑撕撞播撰撼擅择击挡操擎据拟扩摆拢携摄支叙教散数断无时晋晓畅暂历曲会月来东极构概榜荣标模样树桥机椭横档检台槛榈栏权榄欢欧岁历归残杀壳殿每气决沈治况泄法泛波泥注洋洲活派流浪浮海消涉涯凉淆淡净深混浅添清减测港湖源准滑滚满漆演漫渐潘润潮泽澳浓溅滤浏湾灾乌无焦然照热灯烫爆烁争为尔墙版牌独获兽奖现球理珐琅璃环产画异叠当发尽监盘卢众着睁了瞰瞩础确码磅磨礴礼禄禁福禧禅称稿积稳穷窥窃竞笔筹筑筛篷簇简檐签簿篮籍笼签篱纹纽纯纸级素索扎累细绍终组结络给统经绿线维网彩紧绪线缔缘编缓纬练致缩总绩织绳绘继续钵罩置罗罚罢义习翠翡翰翻翼联声职听肌肖肚肢肩育背胸能脉脊脑腰脚腹腿膝胶膺胆臀臂脸临举旧舌舞舰艰艳艺苑英草华万落叶著董盖荐蓝藏兰处虚虏号蚀虾萤蝉术卫冲衡装制复裤襟袜覆见规视亲觉览观角解触订计讯训记访设许注评词试诗话该详志认语误说课调谈请论诺讲谢谨证识谱译议护誉读变让竖负货责买费贴资赔卖质赌赖购赛赢赤走赴起超越趣趋跑距跟跨路跳踏蹄迹踪蹬跻身躯车轨军轴较载辅轻辈轮辑输转办农迅迎近返迫述回迷追退送透逐途通逛速造逢连周进逸逾遇游运过道达远适遮选避邀还边逻郁邻配酒醒里重量金钉钮铆银铜铭锐锋钢录锥钱锦错镀键钟锁枪镇镜钟镫铁锣长门闪闭开间闸阅关辟防阻阿附降限阵除阴陈陆队阶隔际随险隐只雄雅集雕双离难雨云零雷电需震霍霓露霸灵青靓静非靡面靴靶鞍鞭缰韦音响页顶项顺须预颁顿领颐头颊颈频颗题额颜愿类显风飘飞食饮饱饰养餐余馆首香马驳驹驷骓骑腾验惊骤骨体高鬃松斗闹魁鲜鸟鹅丽麦黄黑默点鼎鼠鼻齐';
 
   const T2S_TERMS = [
+    ['對著', '对着'],
     ['紐西蘭', '新西兰'], ['新西蘭', '新西兰'], ['杜拜', '迪拜'], ['大螢幕', '大屏幕'],
     ['石屎', '混凝土'], ['綵衣', '彩衣'], ['見習騎師', '见习骑师'], ['打吡', '德比']
   ];
@@ -76,7 +79,7 @@
   // Extra common chars
   [['麼', '么'], ['為', '为'], ['裡', '里'], ['裏', '里'], ['臺', '台'], ['於', '于'], ['與', '与'],
    ['後', '后'], ['復', '复'], ['麵', '面'], ['雲', '云'], ['餘', '余'], ['隻', '只'], ['準', '准'],
-   ['係', '系'], ['劃', '划'], ['製', '制'], ['衝', '冲'], ['鬆', '松'], ['鬥', '斗'], ['曆', '历'],
+   ['係', '系'], ['擔', '担'], ['劃', '划'], ['製', '制'], ['衝', '冲'], ['鬆', '松'], ['鬥', '斗'], ['曆', '历'],
    ['歷', '历'], ['鐘', '钟'], ['鍾', '钟'], ['線', '线'], ['綫', '线'], ['週', '周'], ['迴', '回'],
    ['遊', '游'], ['藉', '借'], ['夥', '伙'], ['託', '托'], ['曬', '晒'], ['昇', '升'], ['佔', '占'],
    ['採', '采'], ['佈', '布'], ['註', '注'], ['誌', '志'], ['讚', '赞'], ['嚐', '尝'], ['啟', '启'],
@@ -85,8 +88,15 @@
    ['約', '约'], ['紀', '纪'], ['紅', '红'], ['紙', '纸'], ['級', '级'], ['終', '终'], ['組', '组'],
    ['結', '结'], ['給', '给'], ['統', '统'], ['經', '经'], ['綠', '绿'], ['維', '维'], ['網', '网']
   ].forEach(([a, b]) => T2S_MAP.set(a, b));
+  // Cover the complete audited character inventory, including metadata and
+  // shared content outside the star page's previous private conversion table.
+  Object.entries({這:'这',業:'业',誰:'谁',傳:'传',懸:'悬',彎:'弯',節:'节',從:'从',狀:'状',樓:'楼',樂:'乐',徑:'径',棗:'枣',猶:'犹',帥:'帅',倉:'仓',備:'备',聞:'闻',畢:'毕',敗:'败',問:'问',壟:'垄',屢:'屡',僅:'仅',興:'兴',謀:'谋',吶:'呐',沒:'没',尷:'尴',擠:'挤',彿:'佛',嚇:'吓',書:'书',粵:'粤',釋:'释',補:'补',繞:'绕',勻:'匀',種:'种',愛:'爱',堯:'尧',檢:'检',義:'义',牠:'它'}).forEach(([a,b])=>T2S_MAP.set(a,b));
+
+  Object.entries({廂:'厢',閒:'闲',顧:'顾',攤:'摊',營:'营',聾:'聋',嗎:'吗',贈:'赠',廳:'厅',賞:'赏',條:'条',霧:'雾',馳:'驰',櫃:'柜',捲:'卷'}).forEach(([a,b])=>T2S_MAP.set(a,b));
 
   function toTW(str) {
+    // In 關係 the last character is part of the noun, not the Cantonese verb.
+    if (str.includes('關係')) return str.split('關係').map(toTW).join('關係');
     let out = str;
     for (const [k, v] of HK_TO_TW) {
       if (out.includes(k)) out = out.split(k).join(v);
@@ -142,6 +152,11 @@
     '我的馬票簿': ['My Ticket Book', 'マイ・チケット帳', '내 티켓북', 'Mi Álbum de Boletos'],
     '聲音 關': ['Sound Off', '音声 オフ', '소리 끔', 'Sonido Off'],
     '聲音 開': ['Sound On', '音声 オン', '소리 켬', 'Sonido On'],
+    '全站背景環境聲': ['Site ambience', 'サイト全体の環境音', '사이트 배경음', 'Ambiente del sitio'],
+    '音訊': ['Audio', '音声', '오디오', 'Audio'],
+    '小組沙田馬場實錄，混合沙圈與看台聲音，循環長度 53.5 秒。': ['Our field recordings from the Sha Tin paddock and grandstand, mixed into a 53.5-second loop.', '沙田競馬場のパドックと観客席で収録した音を53.5秒のループに編集しました。', '샤틴 경마장 예시장과 관중석에서 직접 녹음한 소리를 53.5초 길이로 편집해 반복 재생합니다.', 'Grabaciones propias del paddock y la tribuna de Sha Tin en un bucle de 53,5 segundos.'],
+    '馬場聲音試聽': ['Track Voices preview', '競馬場の声の試聴', '경마장의 소리 미리 듣기', 'Muestra de Voces del Hipódromo'],
+    '未能播放環境聲，請再試。': ['Couldn’t play the ambience. Please try again.', '環境音を再生できませんでした。もう一度お試しください。', '배경음을 재생할 수 없습니다. 다시 시도하세요.', 'No se pudo reproducir el sonido ambiente. Vuelve a intentarlo.'],
     '幕後與來源': ['Credits & Sources', 'クレジット・出典', '출처 및 크레딧', 'Créditos y Fuentes'],
     '關於我們': ['About Us', '私たちについて', '소개', 'Nosotros'],
     'JOUR460 小組專題・香港跑馬文化互動網站。文字及素材仍在製作中。': [
@@ -187,7 +202,7 @@
     '用虛擬籌碼跑一場像素賽馬，學識獨贏、位置、連贏，順便睇穿真實抽水率。': [
       'Race pixel horses with free virtual chips to learn Win, Place, Quinella — and see real takeout rates.',
       '仮想チップでドット絵競馬を体験。単勝・複勝・馬連を学び、控除率の仕組みも理解できます。',
-      '가상 칩으로 픽셀 경마를 즐기며 단승·복승·연승을 배우고 실제 공제율도 확인해 보세요.',
+      '가상 칩으로 픽셀 경마를 즐기며 단승식·연승식·복승식을 배우고 실제 공제율도 확인해 보세요.',
       'Compite con fichas virtuales para aprender Ganador, Posición y Quiniela, y descubrir el margen real.'
     ],
     '五課互動教學賽': ['5 Interactive Lessons', '5つの体験レッスン', '5단계 인터랙티브 레슨', '5 Lecciones Interactivas'],
@@ -208,13 +223,25 @@
     '步驟 1': ['Step 1', 'ステップ 1', '1단계', 'Paso 1'],
     '步驟 2': ['Step 2', 'ステップ 2', '2단계', 'Paso 2'],
     '步驟 3 · 準備起跑': ['Step 3 · Ready to Race', 'ステップ 3・発走準備', '3단계 · 출발 준비', 'Paso 3 · Listo'],
-    '跑馬地夜馬': ['Happy Valley Night', 'ハッピーバレー夜', '해피밸리 야간', 'Happy Valley Noche'],
-    '沙田日馬': ['Sha Tin Day', '沙田デーレース', '샤틴 주간', 'Sha Tin Día'],
+    '跑馬地夜馬': ['Happy Valley at night', 'ハッピーバレーのナイター', '해피밸리 야간 경주', 'Happy Valley de noche'],
+    '沙田日馬': ['Sha Tin by day', '沙田の昼間レース', '샤틴 주간 경주', 'Sha Tin de día'],
     '體驗籌碼': ['Free Chips', '体験チップ', '체험 칩', 'Fichas'],
     '? 互動導覽': ['? Quick Tour', '? ガイド', '? 가이드 투어', '? Guía'],
-    '👈 請喺下面點選 1 匹心水馬': ['👈 Pick 1 horse below to start', '👈 下から1頭選んでください', '👈 아래에서 말 1마리를 선택하세요', '👈 Elige 1 caballo abajo'],
+    '請在下方點選 1 匹心水馬': ['Pick 1 horse below to start', '下から1頭選んでください', '아래에서 말 1마리를 선택하세요', 'Elige 1 caballo abajo'],
+    '已選好心水馬，按「開閘起跑」。': ['Selection ready. Press “START RACE”.', '選択完了。「ゲート発走」を押してください。', '선택 완료. “경주 시작”을 누르세요.', 'Selección lista. Pulsa “INICIAR CARRERA”.'],
+    '體驗籌碼不足。打開「⋯」，選擇「重置籌碼」。': ['Not enough chips. Open “⋯” and choose “Reset chips”.', 'チップが不足しています。「⋯」から「チップをリセット」を選んでください。', '칩이 부족합니다. “⋯”에서 “칩 초기화”를 선택하세요.', 'Fichas insuficientes. Abre “⋯” y elige “Reiniciar fichas”.'],
+    '重置籌碼': ['Reset chips', 'チップをリセット', '칩 초기화', 'Reiniciar fichas'],
+    '籌碼不足': ['Not enough chips', 'チップ不足', '칩 부족', 'Fichas insuficientes'],
+    '▶ 開閘起跑': ['▶ START RACE', '▶ ゲート発走', '▶ 경주 시작', '▶ INICIAR CARRERA'],
+    '揀一隻，跑第一就中。': ['Pick one horse to finish first.', '1着になる馬を1頭選びます。', '1위로 들어올 말 1마리를 고르세요.', 'Elige un caballo que termine primero.'],
+    '揀一隻，跑入頭三名就中。': ['Pick one horse to finish in the top three.', '3着以内に入る馬を1頭選びます。', '상위 3위 안에 들 말 1마리를 고르세요.', 'Elige un caballo que termine entre los tres primeros.'],
+    '揀兩隻，包辦頭兩名，唔理次序。': ['Pick the first two horses, in any order.', '1・2着になる馬を順不同で2頭選びます。', '순서에 상관없이 1·2위로 들어올 말 2마리를 고르세요.', 'Elige los dos primeros caballos, en cualquier orden.'],
+    '揀兩隻，兩隻都入頭三。': ['Pick two horses to both finish in the top three.', 'ともに3着以内に入る馬を2頭選びます。', '둘 다 상위 3위 안에 들 말 2마리를 고르세요.', 'Elige dos caballos que terminen entre los tres primeros.'],
+    '揀三隻：單 T 唔理次序，三重彩要連次序都啱。': ['Pick the first three horses: any order for Trio; exact order for Tierce.', '上位3頭を選びます。3連複は順不同、3連単は着順も指定します。', '상위 3마리를 고르세요. 삼복승은 순서 무관, 삼쌍승은 순서도 맞혀야 합니다.', 'Elige los tres primeros: cualquier orden en Trío; orden exacto en Trifecta.'],
+    '單 T': ['Trio', '3連複', '삼복승', 'Trío'],
+    '三重彩': ['Tierce', '3連単', '삼쌍승', 'Trifecta'],
     '尚未揀馬': ['No horse picked', '未選択', '미선택', 'Sin selección'],
-    '▶ 開閘起跑': ['▶ START RACE', '▶ ゲート発走', '▶ 경주 시작', '▶ ¡A CORRER!'],
+    '開閘起跑': ['START RACE', 'ゲート発走', '경주 시작', 'INICIAR CARRERA'],
     '獨贏': ['Win', '単勝', '단승', 'Ganador'],
     '位置': ['Place', '複勝', '복승', 'Posición'],
     '連贏（Q）': ['Quinella', '馬連 (Q)', '연승 (Q)', 'Quiniela'],
@@ -223,15 +250,15 @@
     '領放': ['Front', '逃げ', '선행', 'Puntero'],
     '前置': ['Stalker', '先行', '선입', 'Segundo'],
     '居中': ['Midpack', '差し', '추입', 'Medio'],
-    '後上': ['Closer', '追込', '후미', 'Rematador'],
+    '後上': ['Closer', '追込', '후방 추입', 'Rematador'],
     '快活之星': ['Happy Star', 'ハッピースター', '해피 스타', 'Estrella Feliz'],
     '銅鑼灣號': ['Causeway Bay', 'コーズウェイ', '코즈웨이 베이', 'Bahía Causeway'],
     '射燈閃閃': ['Floodlight', 'フラッドライト', '플러드라이트', 'Reflector'],
-    '禮拜三夜': ['Wed Night', 'ウェンズデー', '수요일 밤', 'Noche Miércoles'],
+    '禮拜三夜': ['Wed Night', 'ウェンズデー', '수요일 밤', 'Noche del Miércoles'],
     '電車叮叮': ['Ding Ding', 'ディンディン', '딩딩 트램', 'Tranvía Ding'],
     '跑馬地仔': ['Valley Boy', 'バレーボーイ', '밸리 보이', 'Chico del Valle'],
     '草地飛毛': ['Turf Flyer', 'ターフフライヤー', '터프 플라이어', 'Rayo del Césped'],
-    '號碼黃': ['Number Gold', 'ナンバーゴールド', '넘버 골드', 'Número Oro'],
+    '號碼黃': ['Number Gold', 'ナンバーゴールド', '넘버 골드', 'Número Dorado'],
     '再跑一場': ['Race Again', 'もう1レース', '다시 경주하기', 'Otra Carrera'],
     '下一課 →': ['Next Lesson →', '次のレッスン →', '다음 레슨 →', 'Siguiente Lección →'],
     '存進馬票簿': ['Save to Tickets', 'チケット帳へ保存', '티켓북에 저장', 'Guardar Boleto'],
@@ -269,7 +296,7 @@
     '儲入馬票簿': ['Save to Tickets', 'チケット帳へ保存', '티켓북에 저장', 'Guardar en Boletos'],
     // 24 顆星名（外語顯示英文名）
     '祿怡': ['Silver Lining', 'シルバーライニング（祿怡）', '실버 라이닝 (祿怡)', 'Silver Lining'],
-    '吳志林': ['George Moore', 'ジョージ・ムーア', '조지 무어', 'George Moore'],
+    '佐治摩亞': ['George Moore', 'ジョージ・ムーア', '조지 무어', 'George Moore'],
     '翠河': ['River Verdon', 'リヴァーヴァードン（翠河）', '리버 버든 (翠河)', 'River Verdon'],
     '愛倫': ['Ivan Allan', 'アイヴァン・アラン', '이반 앨런', 'Ivan Allan'],
     '靚蝦王': ['Fairy King Prawn', 'フェアリーキングプローン', '페어리 킹 프론', 'Fairy King Prawn'],
@@ -372,8 +399,8 @@
 
     // === 概念商店 (shop.html & shop.js) ===
     '概念商店｜馬照跑': ['Concept Shop | Ma Jiu Pao', 'コンセプトショップ｜馬照跑', '콘셉트 숍 | 마조포', 'Tienda Conceptual | Ma Jiu Pao'],
-    'ⓘ 課堂專題概念店 · 唔設真實收費': ['ⓘ Concept Store · No Real Charges', 'ⓘ 展示用ストア・実課金なし', 'ⓘ 콘셉트 숍 · 실제 결제 없음', 'ⓘ Tienda Conceptual · Sin Cobros'],
-    '🛍 購物袋': ['🛍 Bag', '🛍 バッグ', '🛍 장바구니', '🛍 Bolsa'],
+    '專題概念展示 · 不設真實收費': ['Concept Showcase · No Real Charges', '展示用ストア・実課金なし', '콘셉트 전시 · 실제 결제 없음', 'Exhibición Conceptual · Sin Cobros'],
+    '購物袋': ['Bag', 'バッグ', '장바구니', 'Bolsa'],
     '全部商品': ['All Items', 'すべて', '전체 상품', 'Todo'],
     '服飾袋款': ['Apparel & Bags', 'アパレル・バッグ', '의류 & 가방', 'Ropa y Bolsos'],
     '徽章貼紙': ['Pins & Stickers', 'ピンバッジ・ステッカー', '배지 & 스티커', 'Pines y Pegatinas'],
@@ -403,6 +430,7 @@
     '同步綵衣到遊戲': ['Sync Silks to Game', 'ゲームに反映', '게임에 동기화', 'Sincronizar al Juego'],
     '全系列概念商品': ['Full Concept Collection', '全コレクション', '전체 콘셉트 컬렉션', 'Colección Completa'],
     '購物袋': ['Shopping Bag', 'ショッピングバッグ', '장바구니', 'Bolsa de Compras'],
+    '已加入購物袋': ['Added to your shopping bag.', 'ショッピングバッグに追加しました。', '장바구니에 담았습니다.', 'Añadido a la bolsa de compras.'],
     '商品小計': ['Subtotal', '小計', '소계', 'Subtotal'],
     '概念運費': ['Shipping', '送料', '배송비', 'Envío'],
     '免費': ['Free', '無料', '무료', 'Gratis'],
@@ -471,6 +499,37 @@
 
   // 4. 動態範本 Regex 規則（處理含數字／變數的句子，確保 en/ja/ko/es 依然自然！）
   const PATTERNS = [
+    [
+      /^請選 (\d+) 匹心水馬。$/,
+      {
+        en: (m) => `Pick ${m[1]} ${m[1] === '1' ? 'horse' : 'horses'}.`,
+        ja: '$1頭選んでください。',
+        ko: '말 $1마리를 선택하세요.',
+        es: (m) => `Elige ${m[1]} ${m[1] === '1' ? 'caballo' : 'caballos'}.`
+      }
+    ],
+    [
+      /^請再選 (\d+) 匹心水馬。$/,
+      {
+        en: (m) => `Pick ${m[1]} more ${m[1] === '1' ? 'horse' : 'horses'}.`,
+        ja: 'あと$1頭選んでください。',
+        ko: '말 $1마리를 더 선택하세요.',
+        es: (m) => `Elige ${m[1]} ${m[1] === '1' ? 'caballo más' : 'caballos más'}.`
+      }
+    ],
+    [
+      /^尚未揀馬（需揀 (\d+) 匹）$/,
+      { en: 'No selection (pick $1)', ja: '未選択（$1頭選択）', ko: '미선택 ($1마리 선택)', es: 'Sin selección (elige $1)' }
+    ],
+    [
+      /^今課目標（(.+)）：(.+)$/,
+      {
+        en: (m) => `Goal (${translateText(m[1], 'en')}): ${translateText(m[2], 'en')}`,
+        ja: (m) => `今回の目標（${translateText(m[1], 'ja')}）：${translateText(m[2], 'ja')}`,
+        ko: (m) => `이번 목표 (${translateText(m[1], 'ko')}): ${translateText(m[2], 'ko')}`,
+        es: (m) => `Objetivo (${translateText(m[1], 'es')}): ${translateText(m[2], 'es')}`
+      }
+    ],
     [
       /^已探索 (\d+) \/ (\d+) 顆星$/,
       { en: 'Explored $1 / $2 Stars', ja: '$1 / $2 の星を探索済み', ko: '$1 / $2개의 별 탐험 완료', es: '$1 / $2 Estrellas Exploradas' }

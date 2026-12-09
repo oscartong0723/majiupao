@@ -2,22 +2,27 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>入場指南：整你嘅入場卡｜馬照跑</title>
 <meta name="description" content="揀賽馬日、同幾多人去、預算，即時生成你嘅快活谷入場卡：幾點到、點去、幾多錢、睇咩。">
 <link rel="icon" href="assets/favicon.svg">
+<link rel="preload" as="image" href="assets/racer.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/utility-polish.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="guide">
 <main id="main">
-  <header class="min-hero">
-    <div>
-      <p class="kicker" style="margin-bottom:8px"><span class="saddle">去</span>Entry Guide</p>
-      <h1>入場指南</h1>
+  <header class="bs-masthead" style="padding-bottom:20px">
+    <div class="bs-meta-bar">
+      <span>HONG KONG RACECOURSE ENTRY GUIDE</span>
+      <span>跑馬地夜馬 ／ 沙田日馬 · PNG &amp; 日曆匯出</span>
     </div>
-    <p class="tagline">即時生成快活谷入場卡 · PNG &amp; 日曆</p>
+    <h1>入場指南</h1>
   </header>
 
   <!-- 1. 無邊框即時入場卡工作台 -->
@@ -53,18 +58,21 @@
 
   <!-- 3. 小組沙田馬場實地直擊短片 -->
   <section class="section wrap" aria-labelledby="fieldClipTitle">
-    <p class="kicker"><span class="saddle">實拍</span>SHA TIN FIELD FOOTAGE · 2026-12</p>
+    <div class="bs-meta-bar" style="margin-bottom:20px">
+      <span>SHA TIN FIELD FOOTAGE · 2026-12</span>
+      <span>小組沙田馬場實地拍攝</span>
+    </div>
     <h2 id="fieldClipTitle">實地直擊：終點衝刺 × 沙圈綵衣</h2>
-    <p class="sub">小組親赴沙田馬場拍攝——開聲感受草地衝線一刻的歡呼，以及賽前沙圈騎師著綵衣亮相的真實氛圍。</p>
+    <p class="sub">開聲感受草地衝線一刻的歡呼，以及賽前沙圈騎師著綵衣亮相的真實氛圍。</p>
     <div class="field-grid g2">
       <figure class="field-card">
-        <video controls preload="metadata" playsinline poster="media/shatin/finish-arch-gallop.jpg">
+        <video controls preload="none" playsinline poster="media/shatin/finish-arch-gallop.jpg">
           <source src="media/shatin/finish-sprint.mp4" type="video/mp4">
         </video>
         <figcaption><span class="field-tag">17s · 原聲實錄</span><strong>最後直路衝過沙田黃色終點拱門</strong><p class="note">由大屏幕追影搖鏡至真馬衝線，伴隨現場粵語歡呼聲。</p></figcaption>
       </figure>
       <figure class="field-card">
-        <video controls preload="metadata" playsinline poster="media/shatin/paddock-wide.jpg">
+        <video controls preload="none" playsinline poster="media/shatin/paddock-wide.jpg">
           <source src="media/shatin/paddock-silks.mp4" type="video/mp4">
         </video>
         <figcaption><span class="field-tag">37s · 沙圈直擊</span><strong>賽前沙圈亮相與騎師綵衣</strong><p class="note">近距離睇馬匹狀態同各款馬主專屬綵衣配搭。</p></figcaption>
@@ -74,9 +82,21 @@
 </main>
 <script src="assets/data.js"></script>
 <script src="assets/common.js"></script>
-<script src="assets/pages/guide.js"></script>
+
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script src="assets/pages/guide.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>

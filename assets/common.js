@@ -76,7 +76,7 @@
     }).join('');
     const el = document.createElement('header');
     el.className = 'site-header';
-    el.innerHTML = `<div class="wrap"><a class="logo" href="index.html" aria-label="馬照跑 首頁">${horseSVG({})}馬照跑<span>.</span></a>
+    el.innerHTML = `<div class="wrap"><a class="logo" href="index.html" aria-label="馬照跑 首頁"><img class="brand-racer" src="assets/racer.svg" width="42" height="25" alt="">馬照跑</a>
       <button class="tool-btn menu-btn" type="button" aria-expanded="false" aria-controls="siteNav">選單</button>
       <nav class="nav" id="siteNav" aria-label="主選單"><ul>${items}</ul>
         <div class="tools"><a class="tool-btn" href="tickets.html">馬票簿 <span class="count" id="ticketCount">0</span></a>
@@ -98,7 +98,7 @@
   function footer() {
     const el = document.createElement('footer');
     el.className = 'site-footer';
-    el.innerHTML = `<div class="wrap"><div><div class="logo">${horseSVG({})}馬照跑<span>.</span></div><p class="note">JOUR460 小組專題・香港跑馬文化互動網站。文字及素材仍在製作中。</p></div>
+    el.innerHTML = `<div class="wrap"><div><div class="logo"><img class="brand-racer" src="assets/racer.svg" width="42" height="25" alt="">馬照跑</div></div>
       <nav aria-label="頁尾"><a href="tickets.html">我的馬票簿</a><a href="credits.html">幕後與來源</a><a href="about.html">關於我們</a></nav>
       <p class="responsible"><b>18+</b>本網站介紹香港跑馬文化，唔提供任何投注服務；遊戲只用虛擬籌碼。理性娛樂。</p></div>`;
     document.body.append(el);
@@ -109,7 +109,7 @@
   function toast(msg, opts = {}) {
     if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.append(toastEl); }
     toastEl.classList.toggle('ticket-print', Boolean(opts.ticket));
-    toastEl.textContent = msg; toastEl.classList.add('show');
+    toastEl.textContent = window.MJP_I18N?.t(msg) ?? msg; toastEl.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
@@ -131,10 +131,10 @@
   function updateCount() { const c = $('#ticketCount'); if (c) c.textContent = tickets.all().length; }
 
   // ---------- sound & tactile micro-SFX (off by default) ----------
-  let audio, actx, soundOn = false;
+  let actx, soundOn = false;
   function getCtx() {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
+    if (actx.state === 'suspended') actx.resume().catch(() => {});
     return actx;
   }
   const sfx = {
@@ -194,22 +194,93 @@
   };
   function setupSound() {
     const btn = $('#soundBtn'); if (!btn) return;
-    const apply = (on, fromClick) => {
+    const url = D.config?.ambience;
+    const volume = 0.13;
+    let buffer, loading, source, gain, localAudio;
+    let preview = false, offset = 0, startedAt = 0;
+    try { offset = Number(sessionStorage.getItem('mjp.ambienceTime')) || 0; } catch {}
+
+    function stop(immediate) {
+      if (!source && (!localAudio || localAudio.paused)) return;
+      if (localAudio) {
+        localAudio.pause();
+        offset = localAudio.currentTime;
+      }
+      if (source) {
+        const now = actx.currentTime;
+        offset = (offset + now - startedAt) % buffer.duration;
+        const fade = immediate ? 0 : 0.12;
+        const current = gain.gain.value;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(current, now);
+        gain.gain.linearRampToValueAtTime(0, now + fade);
+        source.stop(now + fade);
+        source = null;
+      }
+      try { sessionStorage.setItem('mjp.ambienceTime', String(offset)); } catch {}
+    }
+    function failed() {
+      if (!soundOn || preview || document.hidden) return;
+      apply(false);
+      toast('未能播放環境聲，請再試。');
+    }
+    function sync() {
+      if (!url) return;
+      if (!soundOn || document.hidden || preview) { stop(document.hidden); return; }
+      if (source || loading) return;
+      // Local file previews cannot fetch neighbouring files in most browsers.
+      if (location.protocol === 'file:' || !(window.AudioContext || window.webkitAudioContext)) {
+        if (!localAudio) {
+          localAudio = new Audio(url);
+          localAudio.loop = true;
+          localAudio.volume = volume;
+          localAudio.currentTime = offset;
+        }
+        localAudio.play().catch(e => { if (e.name !== 'AbortError') failed(); });
+        return;
+      }
+      const c = getCtx();
+      if (!buffer) {
+        loading = fetch(url).then(r => {
+          if (!r.ok) throw new Error('Ambience unavailable');
+          return r.arrayBuffer();
+        }).then(data => c.decodeAudioData(data)).then(decoded => {
+          buffer = decoded;
+          loading = null;
+          sync();
+        }).catch(() => { loading = null; failed(); });
+        return;
+      }
+      // Loop the decoded samples, avoiding a media seek at each crossfaded seam.
+      source = c.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      gain = c.createGain();
+      source.connect(gain).connect(c.destination);
+      startedAt = c.currentTime;
+      gain.gain.setValueAtTime(0, startedAt);
+      gain.gain.linearRampToValueAtTime(volume, startedAt + 0.8);
+      source.start(startedAt, offset % buffer.duration);
+    }
+    function apply(on) {
       soundOn = on;
       try { sessionStorage.setItem('mjp.sound', on ? '1' : '0'); } catch {}
       btn.setAttribute('aria-pressed', String(on));
       btn.textContent = on ? '聲音 開' : '聲音 關';
-      if (D.config?.ambience) {
-        if (!audio) { audio = new Audio(D.config.ambience); audio.loop = true; audio.volume = 0.28; }
-        if (on) audio.play().catch(() => { if (fromClick) toast('瀏覽器未容許播放聲音'); });
-        else audio.pause();
-      }
-      if (on && fromClick) sfx.star(3);
+      sync();
       window.dispatchEvent(new CustomEvent('mjp:sound', { detail: { on } }));
-    };
-    btn.addEventListener('click', () => apply(!soundOn, true));
+    }
+    btn.addEventListener('click', () => apply(!soundOn));
+    window.addEventListener('mjp:voice', e => { preview = e.detail.playing; sync(); });
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('pagehide', () => stop(true));
+    window.addEventListener('pageshow', e => { if (e.persisted) sync(); });
+    // Some mobile browsers require a fresh gesture after cross-page navigation.
+    const unlock = () => { if (soundOn && actx?.state === 'suspended') getCtx(); };
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('keydown', unlock);
     // Remember choice across pages within same session (starts muted on first visit)
-    try { if (sessionStorage.getItem('mjp.sound') === '1') apply(true, false); } catch {}
+    try { if (!params.has('embed') && sessionStorage.getItem('mjp.sound') === '1') apply(true); } catch {}
   }
 
   // ---------- helpers for pages ----------

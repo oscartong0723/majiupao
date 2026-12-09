@@ -1,0 +1,60 @@
+/* Keep translated prose inside shrinking grid tracks, including Korean words
+   and long English/Spanish labels. No content is hidden to make a test pass. */
+.alm-stage { grid-template-columns: minmax(0, 1fr); }
+.alm-deck { grid-template-columns: minmax(0, 1fr); }
+.alm-top, .alm-center, .alm-actions, .alm-dock, .alm-ribbon,
+.alm-sheet, .alm-answer, .alm-rig, .alm-question, .alm-ans-body,
+.pass-controls, .entry-card, .entry-card .main, .entry-card .stub,
+.bs-lead-main, .bs-lead-side, .bs-feature-grid > *, .field-grid > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.entry-card dl { grid-template-columns: minmax(0, .28fr) minmax(0, 1fr); }
+.entry-card dt, .entry-card dd, .entry-card h3, .entry-card .note,
+.pass-controls .field, .pass-controls .seg, .pass-controls button,
+.bs-lead-grid p, .bs-lead-grid h1, .bs-lead-grid h2,
+.voice-name, .voice-status, .v-quote, .qlist, .race-row-detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pass-studio { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+.bs-lead-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+.alm-pull-hint, .alm-sheet-head, .alm-ans-kicker { gap: 8px; flex-wrap: wrap; }
+.alm-mon, .alm-wk { overflow-wrap: anywhere; }
+.entry-card .stub .venue { overflow-wrap: anywhere; font-size: 21px; }
+.entry-card .stub .note, .entry-card .stub .pixel { white-space: normal; }
+.seg button { white-space: normal; }
+body[data-page="tickets"] .ticket { grid-template-columns: 96px minmax(0, 1fr) auto; }
+body[data-page="tickets"] .ticket > *,
+body[data-page="tickets"] .ticket :is(h3, p, a, button) { min-width: 0; overflow-wrap: anywhere; }
+body[data-page="tickets"] .ticket .stub { white-space: normal; }
+.alm-day-btn span { white-space: nowrap; }
+@media (max-width: 600px) {
+  body[data-page="tickets"] .ticket { grid-template-columns: 70px minmax(0, 1fr) 52px; }
+  body[data-page="voices"] .hotspot { white-space: normal; min-width: 0; }
+  body[data-page="voices"] .hotspot > span { min-width: 0; overflow-wrap: anywhere; }
+  body[data-page="voices"] .voice-marker-no { flex: 0 0 26px; }
+  body[data-page="voices"] .hotspot[data-i="1"] { top: 48% !important; }
+  body[data-page="voices"] .hotspot:is([data-i="2"], [data-i="3"]) {
+    width: calc(50% - 12px);
+    max-width: none;
+    top: auto !important;
+    bottom: 8px;
+    transform: none;
+  }
+  body[data-page="voices"] .hotspot[data-i="2"] { left: auto !important; right: 8px; }
+  body[data-page="voices"] .hotspot[data-i="3"] { left: 8px !important; }
+}
+@media (max-width: 920px) { .pass-studio { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .bs-lead-grid, .bs-feature-grid, .field-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 430px) {
+  #wall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .alm-question { font-size: clamp(21px, 6.4vw, 30px); line-height: 1.35; }
+  .entry-card dl { grid-template-columns: minmax(0, 1fr); row-gap: 5px; }
+  .entry-card dd { margin-bottom: 12px; }
+  .pass-controls .seg { flex-wrap: wrap; }
+  .entry-card .main h3 { font-size: clamp(20px, 6vw, 30px); }
+}

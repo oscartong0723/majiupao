@@ -2,7 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>馬照跑｜像素賽馬引擎</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,14 +10,14 @@
 <link rel="stylesheet" href="game.css">
 </head>
 <body data-phase="preview">
-<div class="mjp-game" id="gameRoot">
+<div class="mjp-game" id="gameRoot" data-no-i18n data-i18n-owned>
   <div class="viewport" id="viewport">
     <canvas id="raceCanvas" aria-label="等距像素賽馬畫面"></canvas>
 
     <!-- 電視台實況頂部資訊條（僅開跑時出現，賽前保持畫面乾淨） -->
     <div class="overlay-top" id="overlayTop">
       <div class="track-pill" id="trackPill">
-        <span class="dot"></span>
+        <span class="dot" aria-hidden="true"></span>
         <span id="trackLabel">跑馬地夜馬 · 1200m</span>
         <span class="race-clock" id="raceClock" hidden>0:00.00</span>
         <span class="dist-left" id="distLeft" hidden></span>
@@ -45,9 +45,10 @@
     <!-- 香港電視台風格底部即時走位綵衣列（僅比賽進行中浮現於草地最下緣） -->
     <div class="tv-order-wrap" id="tvOrderWrap" aria-label="即時走位">
       <div class="tv-order-meta">
-        <button type="button" class="cam-pill" id="camPill">📷 領放群（點綵衣追蹤）</button>
+        <span id="runningOrderLabel">即時走位</span>
+        <button type="button" class="cam-pill" id="camPill">鏡頭：領放群</button>
       </div>
-      <div class="tv-order" id="ranks" role="list"></div>
+      <div class="tv-order" id="ranks" role="group" aria-label="即時名次；點按馬號追蹤鏡頭"></div>
     </div>
 
     <!-- 獨立開啟 game/index.html 時的極簡試玩控制 -->
@@ -57,6 +58,12 @@
     </div>
   </div>
 </div>
+<label class="game-language" data-no-i18n><span id="gameLanguageLabel">遊戲語言</span><select id="gameLanguage" aria-labelledby="gameLanguageLabel"><option value="zh-HK">繁中（香港）</option><option value="zh-TW">繁體中文（書面語）</option><option value="zh-CN">简体中文</option><option value="en">English</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="es">Español</option></select></label>
+<script src="../assets/i18n-packs.js"></script>
+<script src="../assets/race-i18n.js"></script>
+<script src="../assets/race-results-i18n.js"></script>
+<script src="../assets/game-i18n.js"></script>
+<script src="../assets/i18n.js"></script>
 <script type="module" src="engine.js"></script>
 </body>
 </html>

@@ -11,8 +11,8 @@ window.MJP = {
     heroVideo: '',
     heroPoster: 'media/preview/hv-night-wide.jpg',
     heroImage: 'media/preview/hv-night-wide.jpg',
-    // 馬場環境聲（可開關；現用預覽環境聲，實錄後可換成 'media/ambience.mp3'）
-    ambience: 'media/preview/ambience-night.wav',
+    // 沙田沙圈與看台實錄混音（ST_VID_01、03、05、06、07、10、11）
+    ambience: 'media/shatin/racecourse-ambience.mp3',
     // 網站正式網址（分享連結、入場卡用）
     siteUrl: ''
   },
@@ -127,7 +127,7 @@ window.MJP = {
         src: '香港賽馬會公開史料（待研究組覆核）'
       },
       {
-        id: 'gn', type: 'trainer', name: '吳志林', en: 'George Moore', era: '1970–80 年代 · 11 屆冠軍', x: 210, y: 310,
+        id: 'gn', type: 'trainer', name: '佐治摩亞', en: 'George Moore', era: '1970–80 年代 · 11 屆冠軍', x: 210, y: 310,
         img: 'media/preview/star-gn.jpg', imgCredit: 'State Library of Queensland (PD)',
         stats: [['11 屆', '冠軍練馬師'], ['殿堂級', '澳洲來港名帥'], ['父子檔', '大摩之父']],
         bio: '澳洲傳奇騎師出身，1970 年代來港開倉即橫掃 11 屆香港冠軍練馬師，一手訓練出馬王「祿怡」，更將練馬哲學傳承俾兒子約翰摩亞（大摩），影響香港馬壇近半世紀。',
@@ -136,7 +136,7 @@ window.MJP = {
           ['1973–85', '先後 11 次奪得香港冠軍練馬師殊榮'],
           ['1985', '退休交棒予兒子約翰摩亞，成就馬壇父子佳話']
         ],
-        fact: '吳志林未做練馬師前本身亦係世界級騎師，曾贏過英國葉森打吡大賽。',
+        fact: '佐治摩亞未做練馬師前本身亦係世界級騎師，曾贏過英國葉森打吡大賽。',
         src: '香港賽馬會公開史料（待研究組覆核）'
       },
       // === 1990 年代星團（三冠與衝出香港） ===
@@ -230,7 +230,8 @@ window.MJP = {
           ['2005', '訓練「爪皇凌雨」奪世界錦標巡迴賽總冠軍'],
           ['2007', '帶領「爪皇凌雨」遠征杜拜攻克司馬經典賽']
         ],
-        fact: '霍利時之子廖康銘亦延續家族傳統，近年同樣來港成為練馬師。',
+        fact: '霍利時嘅兒子係騎師霍宏聲（Luke Ferraris）。佢曾兩奪南非冠軍見習騎師，之後來港策騎。',
+        sourceUrl: 'https://racing.hkjc.com/en-us/local/information/jockeyprofile?JockeyCode=FEL',
         src: '香港賽馬會公開史料（待研究組覆核）'
       },
       {
@@ -264,9 +265,9 @@ window.MJP = {
       {
         id: 'jm2', type: 'trainer', name: '約翰摩亞', en: 'John Moore', era: '大摩 · 7 屆冠軍練馬師', x: 1360, y: 210,
         stats: [['7 屆', '冠軍練馬師'], ['1735 勝', '港史紀錄'], ['大賽王', '步步友／美麗傳承']],
-        bio: '馬迷暱稱「大摩」，承繼父親吳志林衣缽掌管馬房長達 35 年，累積 1,735 場香港頭馬並訓練出「步步友」、「美麗傳承」等無數大賽名駒，係香港現代賽馬最具影響力練馬師之一。',
+        bio: '馬迷暱稱「大摩」，承繼父親佐治摩亞衣缽掌管馬房長達 35 年，累積 1,735 場香港頭馬並訓練出「步步友」、「美麗傳承」等無數大賽名駒，係香港現代賽馬最具影響力練馬師之一。',
         milestones: [
-          ['1985', '接棒父親吳志林開倉，正式展開大摩時代'],
+          ['1985', '接棒父親佐治摩亞開倉，正式展開大摩時代'],
           ['2014–19', '先後炮製國際高分馬王「步步友」及兩屆馬王「美麗傳承」'],
           ['2020', '以 1,735 場頭馬光榮退休，締造香港練馬師里程碑']
         ],
@@ -290,13 +291,14 @@ window.MJP = {
         id: 'jm3', type: 'jockey', name: '莫雷拉', en: 'João Moreira', era: '雷神 · 單季 170 勝', x: 1450, y: 690,
         img: 'media/preview/star-jm3.jpg', imgCredit: 'Wikimedia Commons (CC)',
         stats: [['4 屆', '冠軍騎師'], ['170 勝', '單季港史紀錄'], ['單日 8 勝', '沙田神蹟']],
-        bio: '巴西出生、馬迷尊稱「雷神」，2013 年來港後即打破韋達 13 年壟斷，創下單日 8 勝同單季 170 場頭馬嘅驚人紀錄，策騎風格極具爆發力與戲劇感。',
+        bio: '巴西出生、馬迷尊稱「雷神」，2013 年來港，2014/15 馬季首奪香港冠軍騎師。佢曾創下單日 8 勝同單季 170 場頭馬嘅紀錄，策騎風格極具爆發力與戲劇感。',
         milestones: [
           ['2014/15', '首奪香港冠軍騎師，與「步步友」成為黃金拍檔'],
           ['2016/17', '單季狂掃 170 場頭馬並創下沙田單日 8 勝神話'],
           ['2022', '離港展開全球客串，仍不時返港出戰大賽']
         ],
         fact: '莫雷拉同潘頓多年嚟喺香港上演嘅「雷神 vs 潘頓」冠軍騎師爭霸戰，係 2010 年代馬場最大看點。',
+        sourceUrl: 'https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MOJ&season=Previous',
         src: '香港賽馬會公開紀錄（待研究組覆核）'
       },
       {
@@ -477,7 +479,7 @@ window.MJP = {
     routes: [
       { name: '五十年馬王星軌', steps: ['kv', 'rv', 'iw', 'sw', 'gs', 'rw', 'kr'], note: '由 1970 年代「祿怡」到 2020 年代「浪漫勇士」「嘉應高昇」，一氣呵成橫越半世紀香港馬王傳承。' },
       { name: '香港衝出國際', steps: ['ia', 'iw', 'sw', 'vp', 'rw'], note: '由 2000 年「靚蝦王」首破日本 G1，到「爪皇凌雨」杜拜封王與「浪漫勇士」澳日連捷。' },
-      { name: '大摩父子與雙雄', steps: ['gn', 'jm2', 'aq', 'jm3', 'bt', 'zp'], note: '吳志林交棒大摩，再聯手莫雷拉、潘頓締造 2010 年代沙田一哩王朝。' },
+      { name: '大摩父子與雙雄', steps: ['gn', 'jm2', 'aq', 'jm3', 'bt', 'zp'], note: '佐治摩亞交棒大摩，再聯手莫雷拉、潘頓締造 2010 年代沙田一哩王朝。' },
       { name: '由見習騎師到冠軍', steps: ['tc', 'dw', 'fl', 'vh', 'ds'], note: '香港見習騎師學校與馬房體系孕育出無數華人與本地傳奇——賽馬係一份專業，唔只係賭局。' }
     ]
   },
@@ -573,19 +575,16 @@ window.MJP = {
     ['media/preview/course-st.jpg / race-cny.jpg', '沙田馬場對比、農曆新年賽馬日', 'WiNG / Wing1990hk · Sha Tin Racecourse', 'CC BY-SA 3.0 / CC BY 3.0（預覽參考）', 'https://commons.wikimedia.org/wiki/File:Sha_Tin_Racecourse_Overview_2009.jpg'],
     ['media/preview/race-hkir.jpg / race-derby.jpg / star-*.jpg', '香港國際賽事、打吡、馬王與騎練肖像（原有 9 位）', 'Will629 · HKIR / Hong Kong Derby / Portraits', 'CC0 / CC BY 4.0（預覽參考，可換原創插畫）', 'https://commons.wikimedia.org/wiki/File:HKIR_20231210_Golden_Sixty.jpg'],
     ['media/preview/star-kv.jpg / star-rv.jpg / star-iw.jpg / star-vp.jpg / star-bt.jpg / star-kr.jpg', '馬場星空新增名駒（祿怡、翠河、靚蝦王、爪皇凌雨、美麗傳承、嘉應高昇）', 'Wikimedia Commons · Hong Kong Racing Museum & Racecourse Archives', 'CC BY-SA / CC BY（預覽參考）', 'https://commons.wikimedia.org/wiki/Category:Horse_racing_in_Hong_Kong'],
-    ['media/preview/star-gn.jpg / star-dw.jpg / star-jm3.jpg / star-zp.jpg', '馬場星空新增人物（吳志林、韋達、莫雷拉、潘頓）', 'State Library of Queensland (PD) / Wikimedia Commons', 'Public Domain / CC BY-SA（預覽參考）', 'https://commons.wikimedia.org/wiki/Category:Jockeys_in_Hong_Kong'],
+    ['media/preview/star-gn.jpg / star-dw.jpg / star-jm3.jpg / star-zp.jpg', '馬場星空新增人物（佐治摩亞、韋達、莫雷拉、潘頓）', 'State Library of Queensland (PD) / Wikimedia Commons', 'Public Domain / CC BY-SA（預覽參考）', 'https://commons.wikimedia.org/wiki/Category:Jockeys_in_Hong_Kong'],
     ['media/preview/guide-tram.jpg / guide-gate.jpg', '入場指南（跑馬地電車總站、馬場入口）', 'N509FZ / LN9267 · Happy Valley Tram & Racecourse', 'CC BY-SA 4.0（預覽參考，待換自家實拍）', 'https://commons.wikimedia.org/wiki/File:Happy_Valley_Tram_Terminus_(20181012164130).jpg'],
-    ['media/preview/ambience-night.wav', '頁首環境聲開關、馬場聲音試聽', '程式合成夜場氣氛示範音檔', '預覽用示範音訊（待換實錄馬場環境聲）', '']
+    ['media/preview/ambience-night.wav', '馬場聲音試聽', '程式合成夜場氣氛示範音檔', '預覽用示範音訊（待換實錄馬場環境聲）', '']
   ],
   // 媒體清單：每完成一件就改 status 同填來源／授權
   media: [
+    ['—', '全站背景環境聲', '音訊', '小組沙田馬場實錄，混合沙圈與看台聲音，循環長度 53.5 秒。'],
     ['1(a)', '快活谷夜景背景', '影片／相片', '現用開放授權賽馬與夜景相片預覽（待換自家實拍影片）'], ['1(c)', '遊戲預告片', '影片', '待剪輯'], ['2(a)', '「一場賽事點運作」動畫', '動畫', '待製作'],
     ['5(b)', '受訪者影片 ×3、原聲 ×4、文稿 ×4', '影片／音訊／文字', '現用小組沙田實拍相片、示範金句與環境聲預覽（待採訪替換）'], ['6(b)', '沙田馬場實地短片 ×3（衝線／黃昏／沙圈綵衣）', '影片', '已完成（小組 2026-12 沙田實拍，已嵌入首頁、入場指南及關於我們）'], ['6(c)', '入場程序實拍 ×4', '相片', '已完成（已換上小組沙田入閘機、大屏幕、沙圈及衝線實拍）'],
     ['3(a)', '每日一貼插畫 ×20', '插畫', '已完成 20 張冷知識草稿與向量圖示'], ['4(b)', '馬場星空人物肖像', '相片／插畫', '24 顆星體（現配 19 位開放授權參考相片＋5 顆星芒徽章）'], ['3(b)', '舊跑馬地歷史畫面', '檔案／AI 圖', '現配 1860s–1918 公有領域歷史檔案相片'],
     ['—', '像素賽馬遊戲', '互動', '64×64 獨立精靈 8 方向像素美術重製（跑馬地夜馬／沙田日馬雙賽道），已接駁落場頁']
-  ],
-  team: [
-    ['項目統籌及 Wix 搭建', '全站搭建同整合測試'], ['遊戲及互動開發', '遊戲接駁、教學賽、關係圖、生成器'], ['研究及資料查證', '玩法、歷史、人物、每日一貼'],
-    ['採訪、攝影及影片', '受訪者、夜馬實拍、預告片'], ['視覺美術及插畫', '頭像、卡片、地圖、商品圖'], ['文案、社交媒體及測試', '商品文案、IG、用戶測試']
   ]
 };

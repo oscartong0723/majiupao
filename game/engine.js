@@ -40,10 +40,25 @@ const ranksEl = $('#ranks');
 const sfxBtn = $('#sfxBtn');
 const switchTrackBtn = $('#switchTrackBtn');
 const playSoloBtn = $('#playSoloBtn');
+// Keep canonical messages, so a locale change also redraws paused/finished HUDs.
+const t = source => window.MJP_I18N?.t(source) ?? source;
+const hudText = new Map();
+const hudLocales = new WeakMap();
+function setHudText(node, value) {
+  if (!node) return;
+  const language = window.MJP_I18N?.getLang() || 'zh-HK';
+  if (hudText.get(node) === value && hudLocales.get(node) === language) return;
+  hudText.set(node, value);
+  hudLocales.set(node, language);
+  const translated = t(value);
+  if (node.textContent !== translated) node.textContent = translated;
+}
 
 function setPhase(next) {
   phase = next;
   document.body.dataset.phase = next;
+  viewport.style.cursor = '';
+  canvas.setAttribute('aria-label', t(`像素賽馬${next === 'preview' ? '預覽' : '比賽畫面'}${currentPicks.length ? `，已揀 ${currentPicks.join('、')} 號馬` : ''}`));
   if (captionPillEl) captionPillEl.hidden = next === 'preview';
   if (raceClockEl) raceClockEl.hidden = next !== 'racing' && next !== 'finishHold';
   if (distLeftEl) distLeftEl.hidden = next !== 'racing';
@@ -111,7 +126,7 @@ function setSfx(enabled) {
   sfxOn = Boolean(enabled);
   if (sfxBtn) {
     sfxBtn.setAttribute('aria-pressed', String(sfxOn));
-    sfxBtn.textContent = sfxOn ? '音效 開' : '靜音';
+    setHudText(sfxBtn, sfxOn ? '音效 開' : '靜音');
   }
 }
 
@@ -225,6 +240,8 @@ let phase = 'preview';
 let phaseTime = 0;
 let playT = 0;
 let playbackRate = 4.2;
+// 觀眾選擇嘅播放倍速（1×／2×），由網站經 mjp:start 或 mjp:speed 傳入。
+let speedMul = 1;
 let doorOpen = 0;
 let gateSlidePx = 0;
 let finishFlashed = false;
@@ -240,6 +257,10 @@ let camY = 0;
 let camZoom = 1.05;
 let focusId = null; // null = 自動追蹤玩家首選馬或領放馬
 let hudTick = 0;
+let finishHoldStarted = 0;
+let rankPointerActive = false;
+let previewHits = [];
+const spritePixels = new WeakMap();
 
 /** 若玩家喺概念商店儲咗自訂綵衣，可選擇反映到佢第一隻揀嘅馬（獨立試玩或自由賽） */
 function readSavedSilks() {
@@ -253,10 +274,10 @@ function setupCourse(newThemeId) {
   themeId = TRACK_THEMES[newThemeId] ? newThemeId : 'happy-valley';
   built = buildCourse(themeId);
   const { theme, sections, distanceM } = built.course;
-  trackLabel.textContent = `${theme.name} · ${distanceM}m`;
+  setHudText(trackLabel, `${theme.name} · ${distanceM}m`);
   trackPill.classList.toggle('day', !theme.palette.night);
   if (switchTrackBtn) {
-    switchTrackBtn.textContent = themeId === 'happy-valley' ? '切換沙田日馬' : '切換跑馬地夜馬';
+    setHudText(switchTrackBtn, themeId === 'happy-valley' ? '切換沙田日馬' : '切換跑馬地夜馬');
   }
   const bend = sections.find((s) => s.kind === 'corner');
   if (bend) {
@@ -295,28 +316,66 @@ function setupField(runners, picks = [], applyCustomSilks = false) {
 }
 
 const tvSlots = new Map();
+const tvState = new Map();
+const gaugeNodes = new Map();
+function runnerName(def) {
+  return t(def.name);
+}
+function rankLabel(def, rank) {
+  return t(`第${rank + 1}位，${def.no}號 ${def.name}${def.isPicked ? '，你嘅選擇' : ''}，點按追蹤`);
+}
+function refreshRunnerNames() {
+  for (const def of horseDefs) {
+    const node = tvSlots.get(def.id);
+    if (!node) continue;
+    node.querySelector('.tv-name').textContent = runnerName(def);
+    node.title = t(`點一下切換鏡頭追蹤 ${def.no}號 ${def.name}`);
+    node.setAttribute('aria-label', rankLabel(def, Math.max(0, tvState.get(def.id).rank)));
+  }
+}
+function placeRank(node, rank) {
+  node.style.setProperty('--rank', rank);
+  node.style.setProperty('--rank-column', rank % 4);
+  node.style.setProperty('--rank-row', Math.floor(rank / 4));
+}
 function buildTvOrderDom() {
   tvSlots.clear();
+  tvState.clear();
+  gaugeNodes.clear();
   ranksEl.innerHTML = '';
+  gaugeDots.replaceChildren();
   for (let i = 0; i < horseDefs.length; i++) {
     const def = horseDefs[i];
     const darkTxt = LIGHT_SILKS.has(def.silk) ? '#141414' : '#FFFFFF';
-    const el = document.createElement('div');
+    const el = document.createElement('button');
+    el.type = 'button';
     el.className = `tv-slot${def.isPicked ? ' picked' : ''}${focusId === def.id ? ' focused' : ''}`;
     el.dataset.id = def.id;
-    el.setAttribute('role', 'listitem');
-    el.title = `點一下切換鏡頭追蹤 ${def.no}號 ${def.name}`;
-    el.style.transform = `translateX(${i * 100}%)`;
-    el.innerHTML = `<span class="tv-num" style="background:${def.silk};color:${darkTxt}">${def.no}</span>${miniSilkSVG(def)}`;
+    el.setAttribute('aria-pressed', String(focusId === def.id));
+    el.setAttribute('aria-label', rankLabel(def, i));
+    el.title = t(`點一下切換鏡頭追蹤 ${def.no}號 ${def.name}`);
+    placeRank(el, i);
+    el.innerHTML = `<span class="tv-place" aria-hidden="true">${i + 1}</span><span class="tv-num" style="background:${def.silk};color:${darkTxt}">${def.no}</span>${miniSilkSVG(def)}<span class="tv-name"></span>`;
+    el.querySelector('.tv-name').textContent = runnerName(def);
+    el.addEventListener('pointerdown', e => el.setPointerCapture(e.pointerId));
     el.addEventListener('click', () => {
       focusId = def.id;
       updateCameraLabel();
-      for (const [id, node] of tvSlots) node.classList.toggle('focused', id === focusId);
+      syncFocusedSlots();
     });
     ranksEl.appendChild(el);
     tvSlots.set(def.id, el);
+    tvState.set(def.id, { rank: -1, focused: focusId === def.id, bursting: false });
+    const dot = document.createElement('span');
+    dot.className = `gauge-dot${def.isPicked ? ' picked' : ''}`;
+    dot.style.background = def.silk;
+    gaugeDots.appendChild(dot);
+    gaugeNodes.set(def.id, dot);
   }
 }
+ranksEl.addEventListener('pointerdown', () => { rankPointerActive = true; });
+window.addEventListener('pointerup', () => { rankPointerActive = false; });
+window.addEventListener('pointercancel', () => { rankPointerActive = false; });
 
 function resetToPreview() {
   setPhase('preview');
@@ -326,6 +385,8 @@ function resetToPreview() {
   gateSlidePx = 0;
   finishFlashed = false;
   resultSent = false;
+  finishHoldStarted = 0;
+  rankPointerActive = false;
   lastCountDigit = '';
   hoofPrints = [];
   clods = [];
@@ -335,18 +396,15 @@ function resetToPreview() {
   countdownEl.hidden = true;
   if (photoTagEl) photoTagEl.hidden = true;
   flashEl.classList.remove('on');
-  captionEl.textContent = IS_EMBEDDED
+  setHudText(captionEl, IS_EMBEDDED
     ? (currentPicks.length ? `已揀 ${currentPicks.join('、')} 號・按「開閘」即刻起跑` : '揀好馬就可以按「開閘」')
-    : '按「開閘試跑」或點一下畫面即刻起跑';
+    : '按「開閘試跑」或點一下畫面即刻起跑');
 
-  // 鏡頭對準玩家揀選馬匹或閘箱列陣
-  const pickedDef = currentPicks.length ? horseDefs.find((h) => h.no === currentPicks[currentPicks.length - 1]) : null;
-  const centerGate = pickedDef ? built.course.sampleAt(-20, pickedDef.lane) : built.course.sampleAt(-8, 3.5);
-  if (camX === 0 && camY === 0) {
-    camX = centerGate.x;
-    camY = centerGate.y;
-    camZoom = pickedDef ? 1.18 : 1.06;
-  }
+  // Keep the whole gate lineup in the same composition while the user changes picks.
+  const centerGate = previewCamera();
+  camX = centerGate.x;
+  camY = centerGate.y;
+  camZoom = centerGate.zoom;
   updateHud(frameAt(replay, 0));
 }
 
@@ -362,6 +420,7 @@ function startRace(payload = {}) {
   setupField(runners, picks, useCustom);
   const targetSec = REDUCED ? 2.2 : (themeId === 'shatin' ? 18.5 : 16.5);
   playbackRate = Math.max(2.6, replay.winnerTime / targetSec);
+  if (Number.isFinite(payload.speed)) speedMul = Math.min(4, Math.max(1, payload.speed));
 
   setPhase(REDUCED ? 'racing' : 'gateIn');
   phaseTime = 0;
@@ -376,7 +435,7 @@ function startRace(payload = {}) {
   crowdRoared = false;
   hoofTick = 0;
   nextPrintM.clear();
-  captionEl.textContent = '馬匹陸續入閘…';
+  setHudText(captionEl, '馬匹陸續入閘…');
   if (playSoloBtn) playSoloBtn.disabled = true;
 }
 
@@ -413,15 +472,47 @@ let viewW = 800;
 let viewH = 420;
 function resize() {
   const rect = viewport.getBoundingClientRect();
-  viewW = Math.max(300, Math.round(rect.width));
-  viewH = Math.max(200, Math.round(rect.height));
+  viewW = Math.max(1, Math.round(rect.width));
+  viewH = Math.max(1, Math.round(rect.height));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(viewW * dpr);
   canvas.height = Math.round(viewH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  if (phase === 'preview' && horseDefs.length) {
+    const framing = previewCamera();
+    camX = framing.x;
+    camY = framing.y;
+    camZoom = framing.zoom;
+  }
 }
 new ResizeObserver(resize).observe(viewport);
+
+function frameInsets() {
+  if (phase === 'preview') return { top: 0, bottom: 0 };
+  if (viewH <= 280) return { top: viewW <= 640 ? 44 : 56, bottom: viewW <= 640 ? 98 : 54 };
+  return viewW <= 640 ? { top: 88, bottom: 180 } : { top: 104, bottom: 136 };
+}
+
+function previewCamera() {
+  const positions = horseDefs.flatMap(h => [built.course.sampleAt(-24, h.lane), built.course.sampleAt(0, h.lane)]);
+  const minX = Math.min(...positions.map(p => p.x)) - 46;
+  const maxX = Math.max(...positions.map(p => p.x)) + 42;
+  const minY = Math.min(...positions.map(p => p.y)) - 72;
+  const maxY = Math.max(...positions.map(p => p.y)) + 16;
+  const compact = viewH <= 280;
+  const zoom = Math.max(.4, Math.min(1.65, (viewW - (compact ? 24 : 80)) / (maxX - minX), (viewH - (compact ? 22 : 94)) / (maxY - minY)));
+  return {
+    x: (minX + maxX) / 2 - (viewW <= 640 ? viewW * .045 / zoom : 0),
+    y: (minY + maxY) / 2 - (compact ? 0 : Math.min(40, viewH * .06) / zoom),
+    zoom,
+  };
+}
+
+function raceScale() {
+  const { top, bottom } = frameInsets();
+  return Math.min(1.7, Math.max(.78, viewW / 700), Math.max(.55, (viewH - top - bottom) / 250));
+}
 
 // ---------- 觸控左右滑動＋鍵盤切換鏡頭 ----------
 function nudgeFocus(step) {
@@ -430,27 +521,66 @@ function nudgeFocus(step) {
   const cur = focusId ? ids.indexOf(focusId) : 0;
   focusId = ids[(cur + step + ids.length) % ids.length];
   updateCameraLabel();
+  syncFocusedSlots();
+}
+function syncFocusedSlots() {
+  for (const [id, node] of tvSlots) {
+    const focused = id === focusId;
+    const state = tvState.get(id);
+    if (state.focused === focused) continue;
+    state.focused = focused;
+    node.classList.toggle('focused', focused);
+    node.setAttribute('aria-pressed', String(focused));
+  }
 }
 function updateCameraLabel() {
+  if (camPill.disabled !== !focusId) camPill.disabled = !focusId;
   if (!focusId) {
-    camPill.textContent = '📷 領放群（點綵衣追蹤）';
+    setHudText(camPill, '鏡頭：領放群');
     return;
   }
   const h = horseDefs.find((x) => x.id === focusId);
-  camPill.textContent = h
-    ? `📷 跟隨 ${h.no}號 ${h.name}${h.isPicked ? ' ★' : ''} · 切回領放群`
-    : '📷 領放群';
+  setHudText(camPill, h
+    ? `追蹤 ${h.no}號${h.isPicked ? '（已揀）' : ''} · 返回領放`
+    : '鏡頭：領放群');
 }
 camPill?.addEventListener('click', () => {
   if (!focusId) return;
   focusId = null;
   updateCameraLabel();
-  for (const [, node] of tvSlots) node.classList.remove('focused');
+  syncFocusedSlots();
 });
 
 let swipeX = null;
 let swipeY = null;
+function horseAtPoint(clientX, clientY) {
+  if (phase !== 'preview') return null;
+  const rect = canvas.getBoundingClientRect();
+  const x = (clientX - rect.left) * viewW / rect.width;
+  const y = (clientY - rect.top) * viewH / rect.height;
+  // Reverse paint order: the foreground horse wins when sprites overlap.
+  for (let i = previewHits.length - 1; i >= 0; i--) {
+    const hit = previewHits[i];
+    const dx = (x - hit.x) / hit.zoom;
+    const sx = Math.floor((hit.flip ? -dx : dx) + hit.img.width / 2);
+    const sy = Math.floor((y - hit.y) / hit.zoom + hit.img.height - 8);
+    if (sx < 0 || sy < 0 || sx >= hit.img.width || sy >= hit.img.height) continue;
+    let pixels = spritePixels.get(hit.img);
+    if (!pixels) {
+      pixels = hit.img.getContext('2d').getImageData(0, 0, hit.img.width, hit.img.height).data;
+      spritePixels.set(hit.img, pixels);
+    }
+    if (pixels[(sy * hit.img.width + sx) * 4 + 3] > 100) return hit.no;
+  }
+  return null;
+}
+viewport.addEventListener('pointermove', e => {
+  if (!IS_EMBEDDED || phase !== 'preview' || e.pointerType === 'touch') return;
+  viewport.style.cursor = horseAtPoint(e.clientX, e.clientY) !== null ? 'pointer' : '';
+}, { passive: true });
+viewport.addEventListener('pointerleave', () => { viewport.style.cursor = ''; });
 viewport.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('button')) return;
   swipeX = e.clientX;
   swipeY = e.clientY;
 });
@@ -460,17 +590,24 @@ viewport.addEventListener('pointerup', (e) => {
   const dy = e.clientY - swipeY;
   swipeX = null;
   swipeY = null;
-  if (Math.hypot(dx, dy) < 28) {
+  if (Math.hypot(dx, dy) < 10) {
+    if (IS_EMBEDDED && phase === 'preview') {
+      const no = horseAtPoint(e.clientX, e.clientY);
+      if (no !== null) window.parent.postMessage({ type: 'mjp:pick', no }, '*');
+    }
     if (!IS_EMBEDDED && (phase === 'preview' || phase === 'finishHold')) {
       startRace({});
     }
     return;
   }
-  if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+  if ((phase === 'racing' || phase === 'finishHold') && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
     nudgeFocus(dx < 0 ? 1 : -1);
   }
 });
+viewport.addEventListener('pointercancel', () => { swipeX = swipeY = null; });
 window.addEventListener('keydown', (e) => {
+  if (phase !== 'racing' && phase !== 'finishHold') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.preventDefault();
   if (e.key === 'ArrowRight') nudgeFocus(1);
   if (e.key === 'ArrowLeft') nudgeFocus(-1);
 });
@@ -488,8 +625,11 @@ playSoloBtn?.addEventListener('click', () => {
 
 // ---------- 跨頁 postMessage 接駁 ----------
 window.addEventListener('message', (e) => {
+  if (IS_EMBEDDED && e.source !== window.parent) return;
   const d = e.data || {};
   if (!d || typeof d.type !== 'string') return;
+  if (d.lang) window.MJP_I18N?.setLang(d.lang);
+  if (d.type === 'mjp:language' || d.type === 'mjp:lang') return;
   if (d.type === 'mjp:preview') {
     if (phase === 'racing' || phase === 'gateIn' || phase === 'ready') return;
     if (d.track && d.track !== themeId) setupCourse(d.track);
@@ -505,8 +645,27 @@ window.addEventListener('message', (e) => {
     startRace(d);
   } else if (d.type === 'mjp:sfx') {
     setSfx(Boolean(d.enabled));
+  } else if (d.type === 'mjp:speed') {
+    if (Number.isFinite(d.rate)) speedMul = Math.min(4, Math.max(1, d.rate));
+  } else if (d.type === 'mjp:skip') {
+    skipToFinish();
   }
 });
+
+// 略過：直接跳到衝線後定格，下一格 update 會照常送出 mjp:result。
+function skipToFinish() {
+  if (!['gateIn', 'ready', 'racing', 'finishHold'].includes(phase)) return;
+  countdownEl.hidden = true;
+  doorOpen = 1;
+  gateSlidePx = 140;
+  finishFlashed = true;
+  playT = Math.min(replay.totalDuration, replay.winnerTime + 2.4);
+  setPhase('finishHold');
+  phaseTime = 0;
+  finishHoldStarted = performance.now();
+  updateHud(frameAt(replay, playT));
+  emitResultOnce();
+}
 
 // ---------- 即時 HUD 與距離進度條更新 ----------
 function updateHud(frame) {
@@ -521,29 +680,39 @@ function updateHud(frame) {
   });
 
   // 頂部進度條色點
-  gaugeDots.innerHTML = frame.map((h) => {
-    const def = byId.get(h.id);
+  frame.forEach((h) => {
     const pct = Math.max(0, Math.min(100, (h.x / distanceM) * 100));
-    return `<span class="gauge-dot ${def.isPicked ? 'picked' : ''}" style="left:${pct.toFixed(1)}%;background:${def.silk}"></span>`;
-  }).join('');
+    const node = gaugeNodes.get(h.id);
+    if (node) node.style.left = `${pct.toFixed(1)}%`;
+  });
 
   // 底部電視直播風格 8 匹綵衣橫向滑動走位列（第 1 名在最左 → 第 8 名在最右！）
   sorted.forEach((h, rankIdx) => {
     const el = tvSlots.get(h.id);
     if (!el) return;
-    el.style.transform = `translateX(${rankIdx * 100}%)`;
-    el.classList.toggle('focused', focusId === h.id);
+    const state = tvState.get(h.id);
+    const def = byId.get(h.id);
+    // A press owns its horse even if the order changes before the finger lifts.
+    if (!rankPointerActive && state.rank !== rankIdx) {
+      state.rank = rankIdx;
+      placeRank(el, rankIdx);
+      el.querySelector('.tv-place').textContent = String(rankIdx + 1);
+      el.setAttribute('aria-label', rankLabel(def, rankIdx));
+    }
     const isBursting = phase === 'racing' && h.x >= replay.finalStart && h.speed >= 17.6 && h.x < distanceM;
-    el.classList.toggle('bursting', isBursting);
+    if (state.bursting !== isBursting) {
+      state.bursting = isBursting;
+      el.classList.toggle('bursting', isBursting);
+    }
   });
 
   if (raceClockEl && (phase === 'racing' || phase === 'finishHold')) {
-    raceClockEl.textContent = formatClock(Math.min(playT, replay.winnerTime));
+    setHudText(raceClockEl, formatClock(Math.min(playT, replay.winnerTime)));
   }
   if (distLeftEl && phase === 'racing') {
     const leaderX = sorted[0]?.x ?? 0;
     const rem = Math.max(0, Math.round(distanceM - leaderX));
-    distLeftEl.textContent = rem > 0 ? `剩 ${rem}m` : '衝線！';
+    setHudText(distLeftEl, rem > 0 ? `剩 ${rem}m` : '衝線！');
   }
 
   updateCameraLabel();
@@ -564,12 +733,10 @@ function update(dt, now) {
   const { course } = built;
 
   if (phase === 'preview') {
-    const pickedDef = currentPicks.length ? horseDefs.find((h) => h.no === currentPicks[currentPicks.length - 1]) : null;
-    const g = pickedDef ? course.sampleAt(-20, pickedDef.lane) : course.sampleAt(-8, 3.5);
-    const targetZoom = pickedDef ? 1.18 : 1.06;
+    const g = previewCamera();
     camX += (g.x - camX) * Math.min(1, dt * 5.5);
-    camY += ((g.y + 22) - camY) * Math.min(1, dt * 5.5);
-    camZoom += (targetZoom - camZoom) * Math.min(1, dt * 4.5);
+    camY += (g.y - camY) * Math.min(1, dt * 5.5);
+    camZoom += (g.zoom - camZoom) * Math.min(1, dt * 4.5);
     return;
   }
 
@@ -578,26 +745,26 @@ function update(dt, now) {
     if (phaseTime >= dur) {
       setPhase('ready');
       phaseTime = 0;
-      captionEl.textContent = '八駒入閘完畢・預備開閘！';
+      setHudText(captionEl, '八駒入閘完畢・預備開閘！');
     }
-    const g = course.sampleAt(-4, 3.5);
+    const g = previewCamera();
     camX += (g.x - camX) * Math.min(1, dt * 6);
     camY += (g.y - camY) * Math.min(1, dt * 6);
-    camZoom += (1.16 - camZoom) * Math.min(1, dt * 4);
+    camZoom += (g.zoom - camZoom) * Math.min(1, dt * 4);
     return;
   }
 
   if (phase === 'ready') {
-    const left = 1.1 - phaseTime;
-    const digit = left > 0.72 ? '3' : left > 0.36 ? '2' : left > 0 ? '1' : '開閘!';
+    const left = 1.65 - phaseTime;
+    const digit = left > 1.1 ? '3' : left > 0.55 ? '2' : left > 0 ? '1' : '開閘!';
     if (digit !== lastCountDigit) {
       lastCountDigit = digit;
       countdownEl.hidden = false;
-      countdownEl.textContent = digit;
+      setHudText(countdownEl, digit);
       if (digit === '開閘!') playGateBell();
       else beep(440, 0.08);
     }
-    if (phaseTime >= 1.1) {
+    if (phaseTime >= 1.65) {
       setPhase('racing');
       phaseTime = 0;
       playT = 0;
@@ -615,18 +782,16 @@ function update(dt, now) {
     const inPhotoZone = playT > replay.winnerTime - 1.4 && playT < replay.winnerTime + 0.45 && !REDUCED;
     if (phase === 'racing') {
       // 最後 40 米慢動作衝線（0.45x）製造香港大賽 Photo Finish 戲劇張力
-      playT += dt * playbackRate * (inPhotoZone ? 0.45 : 1);
-    } else {
-      playT = Math.min(replay.totalDuration, playT + dt * playbackRate * 0.25);
+      playT += dt * playbackRate * speedMul * (inPhotoZone ? 0.45 : 1);
     }
 
     const frame = frameAt(replay, playT);
-    captionEl.textContent = captionAt(replay, playT);
+    setHudText(captionEl, captionAt(replay, playT));
 
     // 觸發衝線閃光、快門聲與 PHOTO FINISH 標籤
     if (!finishFlashed && playT >= replay.winnerTime) {
       finishFlashed = true;
-      flashEl.classList.add('on');
+      if (!REDUCED) flashEl.classList.add('on');
       if (photoTagEl) photoTagEl.hidden = false;
       playPhotoShutter();
       requestAnimationFrame(() => flashEl.classList.remove('on'));
@@ -645,13 +810,14 @@ function update(dt, now) {
       }
     }
 
-    // 衝線後短暫定格約 0.9s 即切入結算面板（唔再停留喺無意義空跑畫面）
+    // Hold the finish for one real second, independent of playback speed.
     if (phase === 'racing' && playT >= Math.min(replay.totalDuration, replay.winnerTime + 2.4)) {
       setPhase('finishHold');
       phaseTime = 0;
+      finishHoldStarted = now;
       updateHud(frame);
-      emitResultOnce();
     }
+    if (phase === 'finishHold' && now - finishHoldStarted >= 1000) emitResultOnce();
 
     // 產生蹄印與草屑粒子
     if (!REDUCED && playT > prevT) {
@@ -668,9 +834,9 @@ function update(dt, now) {
 
     // 鏡頭跟隨目標馬（玩家聚焦馬，預設為領放或玩家第一隻馬）
     const targetHorse = pickCameraTarget(frame);
-    if (targetHorse) {
+    if (targetHorse && phase === 'racing') {
       const pos = course.sampleAt(targetHorse.x, targetHorse.lane);
-      const lookAhead = 52;
+      const lookAhead = Math.min(60, viewW / Math.max(camZoom, .4) * .12);
       const tx = pos.x + pos.dx * lookAhead;
       const ty = pos.y + pos.dy * lookAhead;
       const smooth = Math.min(1, dt * 6.5);
@@ -678,7 +844,7 @@ function update(dt, now) {
       camY += (ty - camY) * smooth;
 
       const onFinal = targetHorse.x >= replay.finalStart;
-      const desiredZoom = inPhotoZone ? 1.42 : (onFinal ? 1.30 : 1.08);
+      const desiredZoom = raceScale() * (inPhotoZone ? 1.13 : onFinal ? 1.07 : 1);
       camZoom += (desiredZoom - camZoom) * Math.min(1, dt * 3.0);
     }
 
@@ -725,17 +891,20 @@ function spawnTracks(frame, now) {
 function render(now) {
   const { course, baked } = built;
   const pal = course.theme.palette;
+  previewHits = [];
 
   // 清屏
   ctx.fillStyle = pal.bg;
   ctx.fillRect(0, 0, viewW, viewH);
 
-  // 依據窄屏自動調整縮放基準，令手機都睇得清楚
-  const baseScale = Math.min(1.05, Math.max(0.68, viewW / 760));
-  const zoom = camZoom * baseScale;
+  // The camera is fitted to both width and height, with separate room for race HUD.
+  const zoom = camZoom;
+  const insets = frameInsets();
+  const centerX = Math.round(viewW / 2);
+  const centerY = Math.round((insets.top + viewH - insets.bottom) / 2);
 
   ctx.save();
-  ctx.translate(Math.round(viewW / 2), Math.round(viewH / 2));
+  ctx.translate(centerX, centerY);
   ctx.scale(zoom, zoom);
   ctx.translate(Math.round(-camX), Math.round(-camY));
 
@@ -802,9 +971,10 @@ function render(now) {
 
     const pos = course.sampleAt(distM, lane);
     const facing = horseFacing(pos.dx, pos.dy);
-    const animFrame = speed > 0.5
-      ? Math.floor((now * 0.012 * (0.75 + speed / 22) + def.no) % 4)
-      : (Math.floor((now / 450 + def.no) % 2) === 0 ? 0 : 2);
+    const spriteTime = phase === 'finishHold' ? finishHoldStarted : now;
+    const animFrame = REDUCED ? 0 : speed > 0.5
+      ? Math.floor((spriteTime * 0.012 * (0.75 + speed / 22) + def.no) % 4)
+      : (Math.floor((spriteTime / 450 + def.no) % 2) === 0 ? 0 : 2);
 
     drawables.push({
       sortY: pos.y,
@@ -843,6 +1013,10 @@ function render(now) {
     if (item.facing.flip) ctx.scale(-1, 1);
     ctx.drawImage(img, -Math.round(img.width / 2), -img.height + 8);
     ctx.restore();
+    if (phase === 'preview') {
+      previewHits.push({ no: item.def.no, img, flip: item.facing.flip, zoom,
+        x: centerX + (item.x - camX) * zoom, y: centerY + (item.y - camY) * zoom });
+    }
   }
 
   // 4. Layer 3: 飛濺草屑粒子＋夜馬柔和射燈光暈＋玩家選中馬匹懸浮標記（永遠最頂層不被欄杆遮住）
@@ -869,7 +1043,7 @@ function render(now) {
   }
 
   // 看台觀眾手機／相機閃光燈（開跑與衝線時閃爍）
-  if ((phase === 'racing' || phase === 'finishHold') && baked.standFlashes?.length) {
+  if (!REDUCED && (phase === 'racing' || phase === 'finishHold') && baked.standFlashes?.length) {
     for (let i = 0; i < baked.standFlashes.length; i++) {
       const fl = baked.standFlashes[i];
       if (fl.x < minVX || fl.x > maxVX || fl.y < minVY || fl.y > maxVY) continue;
@@ -885,30 +1059,68 @@ function render(now) {
     }
   }
 
-  for (const b of badges) {
-    const bob = Math.round(Math.sin(now / 180) * 2);
-    const bx = Math.round(b.x);
-    const by = Math.round(b.y - 54 + bob);
-    const badgeCol = b.def.isPicked ? '#F2C94C' : '#F5F2EA';
-    ctx.fillStyle = '#090A0D';
-    ctx.fillRect(bx - 13, by - 15, 26, 15);
-    ctx.strokeStyle = badgeCol;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(bx - 13, by - 15, 26, 15);
-    ctx.fillStyle = badgeCol;
-    ctx.font = 'bold 10px "Space Grotesk", "DotGothic16", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${b.def.no}號`, bx, by - 4);
-    ctx.fillRect(bx - 2, by + 1, 4, 2);
-    ctx.fillRect(bx - 1, by + 3, 2, 2);
-  }
-
   ctx.restore();
+
+  // Screen-space markers remain legible even when the full gate fits a short phone preview.
+  const placedBadges = [];
+  const compactBadges = viewW <= 640 || viewH <= 280;
+  const badgeWidth = compactBadges ? 22 : 34;
+  const badgeHeight = compactBadges ? 18 : 20;
+  for (const b of badges.sort((a, b) => a.y - b.y)) {
+    const bx = Math.round(centerX + (b.x - camX) * zoom);
+    const horseY = centerY + (b.y - camY) * zoom;
+    const by = Math.max(insets.top + 22, Math.round(centerY + (b.y - 56 - camY) * zoom));
+    if (bx < 18 || bx > viewW - 18 || horseY < insets.top || by > viewH - insets.bottom) continue;
+    const offsets = [[0, 0], [0, -badgeHeight - 5], [-badgeWidth - 5, 0], [badgeWidth + 5, 0], [0, badgeHeight + 5], [-badgeWidth - 5, -badgeHeight - 5]];
+    let label;
+    for (const [dx, dy] of offsets) {
+      const candidate = {
+        x: Math.max(4, Math.min(viewW - badgeWidth - 4, bx - badgeWidth / 2 + dx)),
+        y: Math.max(insets.top + 3, Math.min(viewH - insets.bottom - badgeHeight - 8, by - badgeHeight + dy)),
+      };
+      label = candidate;
+      if (!placedBadges.some(p => candidate.x < p.x + badgeWidth + 3 && candidate.x + badgeWidth + 3 > p.x && candidate.y < p.y + badgeHeight + 3 && candidate.y + badgeHeight + 3 > p.y)) break;
+    }
+    placedBadges.push(label);
+    const badgeCol = b.def.isPicked ? '#f3cb53' : '#f5f1e7';
+    ctx.strokeStyle = badgeCol;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(label.x + badgeWidth / 2, label.y + badgeHeight);
+    ctx.lineTo(bx, Math.min(horseY - 12 * zoom, by + 7));
+    ctx.stroke();
+    ctx.fillStyle = b.def.isPicked ? badgeCol : '#0a0d11';
+    ctx.fillRect(label.x, label.y, badgeWidth, badgeHeight);
+    ctx.strokeRect(label.x, label.y, badgeWidth, badgeHeight);
+    ctx.fillStyle = b.def.isPicked ? '#0a0d11' : badgeCol;
+    ctx.font = 'bold 12px "Space Grotesk", "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(compactBadges ? String(b.def.no) : t(`${b.def.no}號`), label.x + badgeWidth / 2, label.y + badgeHeight - 5, badgeWidth - 4);
+  }
 }
 
 // ---------- 啟動 ----------
+function refreshLanguage() {
+  for (const [node, source] of hudText) node.textContent = t(source);
+  document.title = t('馬照跑｜像素賽馬引擎');
+  sfxBtn.title = t('切換賽事音效');
+  $('#tvOrderWrap').setAttribute('aria-label', t('即時走位'));
+  ranksEl.setAttribute('aria-label', t('即時名次；點按馬號追蹤鏡頭'));
+  setHudText($('#runningOrderLabel'), '即時走位');
+  setHudText(photoTagEl, 'PHOTO FINISH · 衝線');
+  setHudText(playSoloBtn, '開閘試跑');
+  setHudText(sfxBtn, sfxOn ? '音效 開' : '靜音');
+  setHudText($('#gameLanguageLabel'), '遊戲語言');
+  $('#gameLanguage').value = window.MJP_I18N?.getLang() || 'zh-HK';
+  setPhase(phase);
+  refreshRunnerNames();
+  updateCameraLabel();
+}
+window.addEventListener('mjp:lang', refreshLanguage);
+$('#gameLanguage').addEventListener('change', e => window.MJP_I18N?.setLang(e.target.value));
 setupCourse(themeId);
 setupField(DEFAULT_RUNNERS, [], false);
+refreshLanguage();
 resize();
 requestAnimationFrame(loop);
 

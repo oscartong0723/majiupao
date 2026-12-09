@@ -1,540 +1,530 @@
-/* 馬場星空：24 顆香港賽馬星體自由拖曳縮放銀河關係網（Pan + Wheel Zoom + 深空視差＋完整檔案抽屜） */
+/* 馬場星空 — one neighbourhood, the whole network, and a searchable directory. */
 (() => {
   'use strict';
-  const { D, $, $$, esc, reduced, store, tickets, sfx, toast } = window.MJPUI;
+  const { D, $, $$, esc, reduced, store, tickets, sfx, toast, params } = window.MJPUI;
   const { nodes, edges, routes } = D.stars;
-  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-
-  const WORLD_W = 2280;
-  const WORLD_H = 1220;
-  const DEFAULT_VB = [0, 0, WORLD_W, WORLD_H];
-  const MIN_W = 680;   // 最多放大至 ~3.3x
-  const MAX_W = 2640;  // 最多縮小至 ~0.86x
-
-  const EDGE_STYLE = {
-    trains:  { color: '#F2C94C', label: '訓練',     dash: '0' },
-    rides:   { color: '#24B865', label: '策騎',     dash: '8 6' },
-    mentors: { color: '#3B6CFF', label: '傳承',     dash: '4 6' },
-    career:  { color: '#E64652', label: '騎轉練',   dash: '6 5' },
-    era:     { color: '#4EA8DE', label: '馬王星軌', dash: '3 9' },
-  };
+  const byId = new Map(nodes.map(n => [n.id, n]));
   const TYPE = {
-    horse:   { label: '名駒',   color: '#F5F2EA', ring: '#F2C94C', r: 32 },
-    trainer: { label: '練馬師', color: '#F2C94C', ring: '#F2C94C', r: 22 },
-    jockey:  { label: '騎師',   color: '#24B865', ring: '#24B865', r: 22 },
+    horse: { label:'名駒', color:'#f6f1e7' },
+    trainer: { label:'練馬師', color:'#f2ca60' },
+    jockey: { label:'騎師', color:'#7ad8bd' }
   };
+  const STYLE = {
+    trains:  { key:'訓練', color:'#f6cf6d', directed:true },
+    rides:   { key:'策騎', color:'#80dfc5', dash:'7 5', directed:true },
+    era:     { key:'馬王先後', color:'#a7cafa', dash:'2 5', directed:true },
+    mentors: { key:'人物關係', color:'#c0b7f0', dash:'12 4' },
+    career:  { key:'由騎轉練', color:'#ee988a', dash:'9 4 2 4' }
+  };
+  const describe = window.describeStarLink;
+  const links = new Map(nodes.map(n => [n.id, []]));
+  for (const [a,b,type] of edges) {
+    links.get(a).push({node:byId.get(b),type,color:STYLE[type].color,...describe(a,b)});
+    links.get(b).push({node:byId.get(a),type,color:STYLE[type].color,...describe(b,a)});
+  }
+  const stroke = dash => dash ? 'stroke-dasharray="'+dash+'"' : '';
+  $('#lineLegend').innerHTML = Object.values(STYLE).map(({key,color,dash}) =>
+    `<span><svg viewBox="0 0 34 8" aria-hidden="true"><path d="M0 4H34" stroke="${color}" stroke-width="2" ${stroke(dash)}/></svg><span>${key}</span></span>`
+  ).join('');
+  const stage = $('#skyStage'), viewport = $('#skyViewport'), plane = $('#skyPlane');
+  const points = $('#starPoints'), svg = $('#starmap'), search = $('#search');
+  const filters = $('.archive-tools');
+  const drawer = $('#starDrawer'), profile = $('#profile');
+  const seen = new Set(store.get('starsSeen', []).filter(id => byId.has(id)));
+  const trail = [];
+  const pad = i => String(i).padStart(2,'0');
+  const translate = s => window.MJP_I18N?.t(s) || s;
+  let selected = byId.has(params.get('star')) ? params.get('star') : 'gs';
+  let arrival;
+  let role = 'all', route = null, step = 0, searchOrigin = null;
+  let returnFocus, scrollYBefore, profileId;
+  const parallax = window.initStarField($('#skyDust'), $('#skySpace'), reduced);
 
-  const posOf = (n) => ({ x: n.x, y: n.y });
-  const stage = $('#skyStage');
-  const svg = $('#starmap');
-  const drawer = $('#starDrawer');
-  const routeNote = $('#routeNote');
-  const zoomPctEl = $('#zoomPct');
-  const progressEl = $('#skyProgress');
-
-  // ---------- 1. 相機狀態（支援自由拖曳、滑鼠滾輪縮放、按鈕縮放與點擊平滑聚焦） ----------
-  let curVB = [...DEFAULT_VB];
-  let targetVB = [...DEFAULT_VB];
-  let vbRaf = 0;
-
-  function clampVB(vb) {
-    const w = Math.max(MIN_W, Math.min(MAX_W, vb[2]));
-    const h = (w * WORLD_H) / WORLD_W;
-    const padX = w * 0.32;
-    const padY = h * 0.32;
-    const x = Math.max(-padX, Math.min(WORLD_W - w + padX, vb[0]));
-    const y = Math.max(-padY, Math.min(WORLD_H - h + padY, vb[1]));
-    return [x, y, w, h];
+  function remember(id) {
+    if (seen.has(id)) return;
+    seen.add(id);
+    store.set('starsSeen',[...seen]);
+    $('#seenCount').textContent = seen.size;
+    if (seen.size === nodes.length) toast('已探索全部 24 顆香港馬場星體！');
+  }
+  $('#seenCount').textContent = seen.size;
+  function avatar(n) {
+    if (n.img) return `<img src="${esc(n.img)}" alt="" draggable="false">`;
+    return `<span class="atlas-initials" data-no-i18n>${esc(n.en.split(' ').map(word => word[0]).join('').slice(0,2))}</span>`;
   }
 
-  function applyVBNow() {
-    svg.setAttribute('viewBox', curVB.map((v) => v.toFixed(1)).join(' '));
-    const pct = Math.round((WORLD_W / curVB[2]) * 100);
-    if (zoomPctEl) zoomPctEl.textContent = `${pct}%`;
+  // Zoom in CSS pixels, so dragging and pinch anchors do not depend on the SVG aspect ratio.
+  let scale = 1, dx = 0, dy = 0;
+  const clamp = (x, min, max) => Math.min(max, Math.max(min,x));
+  function camera(animate = false) {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    dx = clamp(dx, -w*(scale-1)/2, w*(scale-1)/2);
+    dy = clamp(dy, -h*(scale-1)/2, h*(scale-1)/2);
+    plane.style.transition = animate && !reduced ? 'transform .32s var(--art-ease)' : 'none';
+    plane.style.transform = `translate(${dx}px,${dy}px) scale(${scale})`;
+    $('#zoomPct').textContent = Math.round(scale*100)+'%';
+    $('#zoomOut').disabled = scale <= 1;
+    $('#zoomIn').disabled = scale >= 3;
+    viewport.classList.toggle('zoomed',scale>1);
+    parallax?.(dx/(w || 1), dy/(h || 1));
   }
+  function resetZoom(animate = false) { scale = 1; dx = dy = 0; camera(animate); }
+  function zoom(target, x = 0, y = 0, animate = true) {
+    const next = clamp(target,1,3);
+    dx = x - (x-dx)*next/scale;
+    dy = y - (y-dy)*next/scale;
+    scale = next;
+    camera(animate);
+  }
+  $('#zoomIn').onclick = () => zoom(scale*1.35);
+  $('#zoomOut').onclick = () => zoom(scale/1.35);
+  $('#resetView').onclick = () => resetZoom(true);
+  viewport.addEventListener('wheel', e => {
+    if (e.ctrlKey || (!e.deltaY) || (scale === 1 && (e.deltaY > 0 || Math.abs(e.deltaY)<30))) return;
+    const r = viewport.getBoundingClientRect();
+    e.preventDefault();
+    zoom(scale*Math.exp(-clamp(e.deltaY,-180,180)*.0025),e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,false);
+  }, {passive:false});
 
-  function animateVB() {
-    let moving = false;
-    for (let i = 0; i < 4; i++) {
-      const diff = targetVB[i] - curVB[i];
-      if (Math.abs(diff) > 0.45) {
-        curVB[i] += diff * 0.16;
-        moving = true;
-      } else {
-        curVB[i] = targetVB[i];
+  const pointers = new Map();
+  let dragStart, dragged = false;
+  function gesture() {
+    const [a,b=a] = [...pointers.values()];
+    const r = viewport.getBoundingClientRect();
+    return {x:(a.x+b.x-r.width)/2-r.left, y:(a.y+b.y-r.height)/2-r.top, dist:Math.hypot(a.x-b.x,a.y-b.y)};
+  }
+  viewport.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || pointers.size >= 2) return;
+    if (!pointers.size) dragged = false;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    dragStart = gesture();
+  });
+  viewport.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) {
+      if (e.pointerType==='mouse' && !reduced && scale===1) {
+        const r=viewport.getBoundingClientRect();
+        parallax((e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5);
+      }
+      return;
+    }
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const g = gesture(), mx = g.x - dragStart.x, my = g.y - dragStart.y;
+    if (!dragged && pointers.size===1 && Math.hypot(mx,my)<6) return;
+    dragged = true;
+    if (!viewport.hasPointerCapture(e.pointerId)) viewport.setPointerCapture(e.pointerId);
+    dx+=mx; dy+=my;
+    if (dragStart.dist>0 && g.dist>0) zoom(scale*g.dist/dragStart.dist,g.x,g.y,false);
+    else camera();
+    dragStart = g;
+  });
+  function endGesture(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size) dragStart = gesture();
+  }
+  viewport.addEventListener('pointerup',endGesture);
+  viewport.addEventListener('pointercancel',endGesture);
+  viewport.addEventListener('pointerleave',e => { if (!viewport.hasPointerCapture(e.pointerId)) endGesture(e); });
+
+  // Anchor the selected portrait and its neighbours independently of name length.
+  function neighbourhood(w,h) {
+    const compact = w < 700;
+    const core = {node:byId.get(selected),x:w*.5,y:h*(compact ? .402 : .413),kind:'core'};
+    const direct = links.get(selected);
+    const positions = compact
+      ? [[.205,.118],[.795,.118],[.193,.736],[.807,.736]]
+      : [[.278,.193],[.722,.158],[.237,.673],[.763,.637]];
+    const order = [[0],[1],[0,3],[0,1,3],[0,1,2,3]][direct.length];
+    const local = direct.map((link,i) => {
+      const [x,y] = positions[order[i]];
+      return {...link,x:w*x,y:h*y,kind:'related',parent:core};
+    });
+    const out = [core,...local];
+    // Keep a hint of the wider chart without rendering all 24 names over one another.
+    if (!compact) {
+      const placed = new Set(out.map(p=>p.node.id));
+      for (const p of local) {
+        const choices = links.get(p.node.id).filter(l => !placed.has(l.node.id));
+        const left = p.x < w/2, high = p.y < h/2;
+        const slots = high ? [[.085,.32],[.426,.066]] : [[.075,.575],[.344,.883]];
+        for (const [i,link] of choices.slice(0,w>=1060 ? 2 : 1).entries()) {
+          const [x,y] = slots[i];
+          out.push({...link,x:w*(left ? x : 1-x), y:h*y,kind:'distant',parent:p});
+          placed.add(link.node.id);
+        }
       }
     }
-    applyVBNow();
-    if (moving) vbRaf = requestAnimationFrame(animateVB);
-    else vbRaf = 0;
+    return out;
   }
 
-  function panTo(vb, instant = false) {
-    targetVB = clampVB(vb);
-    if (instant || reduced) {
-      curVB = [...targetVB];
-      applyVBNow();
-      return;
+  function fullChart(w,h) {
+    const portrait = w<700;
+    const groups = portrait
+      ? Array.from({length:6},(_,i)=>nodes.slice(i*4,i*4+4))
+      : ['trainer','horse','jockey'].map(type => nodes.filter(n=>n.type===type).sort((a,b)=>a.x-b.x));
+    return groups.flatMap((group,r)=>group.map((node,i)=>{
+      const x = (i+.5)/group.length;
+      const y = (r+.42)/groups.length;
+      const stagger = portrait ? 0 : Math.sin(1.7*i+2*r)*.024 - .014;
+      return {node,kind:'small',x:x*w,y:(y+stagger)*h};
+    }));
+  }
+
+  function line(a,b,type,dim) {
+    const {color,dash,directed} = STYLE[type];
+    // Bow both lower arcs away from the central name on narrow screens.
+    const lower = !dim && b.y>a.y && viewport.clientWidth<700;
+    const bend = dim ? .036 : lower ? .24*Math.sign(a.x-b.x) : .061;
+    const cx = (a.x+b.x)/2-(b.y-a.y)*bend;
+    const cy = (a.y+b.y)/2+(b.x-a.x)*bend;
+    const d = `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`;
+    let arrow = '';
+    if (directed && !dim) {
+      // At the midpoint of a quadratic curve the tangent is parallel to the chord.
+      const x = (a.x+2*cx+b.x)/4, y = (a.y+2*cy+b.y)/4;
+      const angle = Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI + (b.forward ? 0 : 180);
+      arrow = `<path class="link-arrow" transform="translate(${x} ${y}) rotate(${angle})" d="M-4 -4L2 0 -4 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
-    if (!vbRaf) vbRaf = requestAnimationFrame(animateVB);
+    return `<g data-a="${a.node.id}" data-b="${b.node.id}" class="chart-line${dim?' far':''}" stroke="${color}"><path d="${d}" ${stroke(dash)}/>${arrow}<path class="line-target" d="${d}"/></g>`;
   }
-
-  function zoomBy(factor, clientX, clientY) {
-    const rect = svg.getBoundingClientRect();
-    const rx = clientX != null ? (clientX - rect.left) / rect.width : 0.5;
-    const ry = clientY != null ? (clientY - rect.top) / rect.height : 0.5;
-    const newW = Math.max(MIN_W, Math.min(MAX_W, targetVB[2] * factor));
-    const newH = (newW * WORLD_H) / WORLD_W;
-    const focusX = targetVB[0] + targetVB[2] * rx;
-    const focusY = targetVB[1] + targetVB[3] * ry;
-    panTo([focusX - newW * rx, focusY - newH * ry, newW, newH]);
-  }
-
-  // ---------- 2. 深空銀河＋320 顆多層視差星塵背景（隨鏡頭拖曳縮放同步移動！） ----------
-  const dust = $('#skyDust');
-  const dctx = dust.getContext('2d');
-  let dustW = 1280, dustH = 720, mx = 0, my = 0, tmx = 0, tmy = 0;
-
-  let seed = 42;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const starsBg = Array.from({ length: 320 }, (_, i) => ({
-    x: rnd(),
-    y: rnd(),
-    z: 0.18 + rnd() * 0.82,
-    r: rnd() > 0.92 ? 2.1 : (rnd() > 0.65 ? 1.3 : 0.8),
-    phase: rnd() * Math.PI * 2,
-    hue: i % 9 === 0 ? '#F2C94C' : (i % 6 === 0 ? '#9EC8FF' : (i % 13 === 0 ? '#FFBD9B' : '#F5F2EA')),
-  }));
-
-  function resizeDust() {
-    const rect = stage.getBoundingClientRect();
-    dustW = Math.max(320, Math.round(rect.width));
-    dustH = Math.max(320, Math.round(rect.height));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    dust.width = Math.round(dustW * dpr);
-    dust.height = Math.round(dustH * dpr);
-    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  new ResizeObserver(resizeDust).observe(stage);
-  resizeDust();
-
-  stage.addEventListener('pointermove', (e) => {
-    const rect = stage.getBoundingClientRect();
-    tmx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    tmy = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-  });
-
-  function drawDust(now) {
-    mx += (tmx - mx) * 0.05;
-    my += (tmy - my) * 0.05;
-    dctx.clearRect(0, 0, dustW, dustH);
-
-    // 鏡頭拖曳偏移量（轉成柔和視差）
-    const camShiftX = ((curVB[0] + curVB[2] * 0.5) / WORLD_W - 0.5) * 240;
-    const camShiftY = ((curVB[1] + curVB[3] * 0.5) / WORLD_H - 0.5) * 140;
-
-    // 斜向銀河微光帶
-    dctx.save();
-    dctx.translate(dustW * 0.5 - camShiftX * 0.25, dustH * 0.52 - camShiftY * 0.25);
-    dctx.rotate(-0.18);
-    const milky = dctx.createLinearGradient(0, -dustH * 0.34, 0, dustH * 0.34);
-    milky.addColorStop(0, 'rgba(0,0,0,0)');
-    milky.addColorStop(0.5, 'rgba(84, 132, 210, 0.075)');
-    milky.addColorStop(1, 'rgba(0,0,0,0)');
-    dctx.fillStyle = milky;
-    dctx.fillRect(-dustW, -dustH * 0.34, dustW * 2, dustH * 0.68);
-    dctx.restore();
-
-    // 四個年代星雲團
-    const nebulae = [
-      [dustW * 0.16 - camShiftX * 0.45, dustH * 0.46 - camShiftY * 0.45, dustW * 0.24, 'rgba(242, 201, 76, 0.075)'],
-      [dustW * 0.42 - camShiftX * 0.40, dustH * 0.52 - camShiftY * 0.40, dustW * 0.25, 'rgba(230, 70, 82, 0.055)'],
-      [dustW * 0.66 - camShiftX * 0.45, dustH * 0.46 - camShiftY * 0.45, dustW * 0.26, 'rgba(36, 184, 101, 0.070)'],
-      [dustW * 0.86 - camShiftX * 0.50, dustH * 0.56 - camShiftY * 0.50, dustW * 0.25, 'rgba(78, 168, 222, 0.090)'],
-    ];
-    for (const [nx, ny, nr, col] of nebulae) {
-      const g = dctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
-      g.addColorStop(0, col);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      dctx.fillStyle = g;
-      dctx.beginPath();
-      dctx.arc(nx, ny, nr, 0, Math.PI * 2);
-      dctx.fill();
-    }
-
-    // 320 顆視差星塵（自動循環包覆，無論拖幾遠都滿天星海！）
-    for (const s of starsBg) {
-      const rawX = s.x * dustW - (camShiftX * 0.75 + mx * 22) * s.z;
-      const rawY = s.y * dustH - (camShiftY * 0.75 + my * 16) * s.z;
-      const px = ((rawX % dustW) + dustW) % dustW;
-      const py = ((rawY % dustH) + dustH) % dustH;
-      const tw = reduced ? 0.58 : (0.30 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.0014 + s.phase)));
-      dctx.globalAlpha = tw * (0.25 + 0.75 * s.z);
-      dctx.fillStyle = s.hue;
-      dctx.beginPath();
-      dctx.arc(px, py, s.r, 0, Math.PI * 2);
-      dctx.fill();
-    }
-    dctx.globalAlpha = 1;
-    if (!reduced) requestAnimationFrame(drawDust);
-  }
-  requestAnimationFrame(drawDust);
-
-  // ---------- 3. 構建 24 顆星體與 32+ 關係連線 SVG ----------
-  const clips = nodes.map((n) => {
-    const p = posOf(n), r = TYPE[n.type].r;
-    return `<clipPath id="clip-${n.id}"><circle cx="${p.x}" cy="${p.y}" r="${r}"/></clipPath>`;
-  }).join('');
-
-  const eraLabels = [
-    { x: 340,  y: 160, text: '1970–80s · 職業化奠基' },
-    { x: 860,  y: 135, text: '1990–2000s · 三冠與連勝神話' },
-    { x: 1490, y: 120, text: '2010s · 大摩王朝與雙雄' },
-    { x: 1960, y: 155, text: '2020s · 本地傳奇與揚威海外' },
-  ].map((e) => `<text class="sky-era-lbl" x="${e.x}" y="${e.y}" text-anchor="middle">${e.text}</text>`).join('');
-
-  // 柔和星座格線（真實星象圖赤經／赤緯細線）
-  const gridLines = `
-    <g class="sky-grid" opacity="0.065" stroke="#9EC8FF" stroke-width="1" fill="none">
-      <circle cx="1140" cy="610" r="320" stroke-dasharray="4 8"/>
-      <circle cx="1140" cy="610" r="640" stroke-dasharray="4 10"/>
-      <circle cx="1140" cy="610" r="960" stroke-dasharray="4 12"/>
-      <line x1="0" y1="610" x2="${WORLD_W}" y2="610" stroke-dasharray="6 10"/>
-      <line x1="1140" y1="0" x2="1140" y2="${WORLD_H}" stroke-dasharray="6 10"/>
+  function instruments(w,h) {
+    const r = Math.min(w*.45,h*.65);
+    return `<g class="chart-orbits" transform="translate(${w/2} ${h*.445}) rotate(-12)">
+      <ellipse rx="${r*1.85}" ry="${r*.7}"/>
+      <ellipse rx="${r*1.89}" ry="${r*.72}" stroke-dasharray="2 9"/>
+      <ellipse rx="${r*1.13}" ry="${r*.97}" stroke-dasharray="1 7"/>
+      <circle r="${r*.72}"/><circle r="${r*.74}" stroke-dasharray="1 10"/>
+      <path d="M-${w} 0H${w}M0 -${h}V${h}" stroke-dasharray="5 11"/>
     </g>`;
-
-  const edgeMarkup = edges.map(([a, b, t], i) => {
-    if (!byId[a] || !byId[b]) return '';
-    const pa = posOf(byId[a]), pb = posOf(byId[b]), st = EDGE_STYLE[t] || EDGE_STYLE.trains;
-    const isArc = t === 'era' || t === 'career' || t === 'mentors';
-    const dx = pb.x - pa.x, dy = pb.y - pa.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    // 垂直法向微彎，避免弧線互撞
-    const bend = t === 'era' ? -0.14 : (t === 'career' ? -0.20 : (t === 'mentors' ? 0.16 : 0));
-    const ctrlX = (pa.x + pb.x) / 2 - dy * bend;
-    const ctrlY = (pa.y + pb.y) / 2 + dx * bend;
-    const midX = isArc ? ((pa.x + 2 * ctrlX + pb.x) / 4) : (pa.x + dx * 0.48);
-    const midY = isArc ? ((pa.y + 2 * ctrlY + pb.y) / 4) : (pa.y + dy * 0.48);
-    const d = isArc
-      ? `M ${pa.x} ${pa.y} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${pb.x} ${pb.y}`
-      : `M ${pa.x} ${pa.y} L ${pb.x} ${pb.y}`;
-    const tagW = st.label.length >= 4 ? 62 : (st.label.length === 3 ? 52 : 44);
-    const showPulse = !reduced && dist > 110 && (t === 'trains' || t === 'rides');
-    return `<g class="edge-grp ${isArc ? 'is-era' : ''}" data-a="${a}" data-b="${b}" data-type="${t}">
-      <path id="ep-${i}" class="edge" d="${d}" fill="none" stroke="${st.color}" stroke-width="${isArc ? 1.8 : 2.3}" stroke-opacity="${isArc ? 0.36 : 0.65}" stroke-dasharray="${st.dash}"/>
-      ${showPulse ? `<circle r="2.8" fill="${st.color}" class="edge-pulse"><animateMotion dur="${3.4 + (i % 4) * 0.65}s" repeatCount="indefinite"><mpath href="#ep-${i}"/></animateMotion></circle>` : ''}
-      <g class="edge-tag" transform="translate(${Math.round(midX)}, ${Math.round(midY)})">
-        <rect x="${-tagW / 2}" y="-11" width="${tagW}" height="21" rx="10" fill="#0A0D16" stroke="${st.color}" stroke-opacity="0.78"/>
-        <text y="3.5" text-anchor="middle" fill="${st.color}" font-size="11.5" font-weight="700">${st.label}</text>
-      </g>
-    </g>`;
-  }).join('');
-
-  /** 無參考相片嘅星體以發光四角星芒＋身份徽章呈現，令整個夜空真真正正像星空！ */
-  function starCoreSvg(n, p, r, meta) {
-    if (n.img) {
-      return `<image href="${esc(n.img)}" x="${p.x - r}" y="${p.y - r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMin slice" clip-path="url(#clip-${n.id})"/>`;
-    }
-    const char = n.type === 'horse' ? '馬' : (n.type === 'trainer' ? '練' : '騎');
-    const flare = r + 11;
-    return `
-      <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="url(#core-${n.type})"/>
-      <path d="M ${p.x} ${p.y - flare} L ${p.x + 3} ${p.y - 3} L ${p.x + flare} ${p.y} L ${p.x + 3} ${p.y + 3} L ${p.x} ${p.y + flare} L ${p.x - 3} ${p.y + 3} L ${p.x - flare} ${p.y} L ${p.x - 3} ${p.y - 3} Z" fill="${meta.color}" opacity="0.28"/>
-      <text x="${p.x}" y="${p.y + 6}" text-anchor="middle" fill="${meta.color}" font-family="Noto Serif TC, serif" font-size="${n.type === 'horse' ? 18 : 14}" font-weight="900">${char}</text>`;
   }
-
-  const nodeMarkup = nodes.map((n) => {
-    const meta = TYPE[n.type], p = posOf(n), r = meta.r;
-    const isHorse = n.type === 'horse';
-    return `<g class="node ${isHorse ? 'is-horse' : ''}" data-id="${n.id}" data-role="${n.type}" tabindex="0" role="button" aria-label="${esc(meta.label)}：${esc(n.name)}">
-      <circle class="node-aura" cx="${p.x}" cy="${p.y}" r="${r + 22}" fill="${meta.ring}" opacity="${isHorse ? 0.15 : 0.10}"/>
-      ${isHorse ? `<circle class="node-orbit" cx="${p.x}" cy="${p.y}" r="${r + 11}" fill="none" stroke="${meta.ring}" stroke-width="1.3" stroke-dasharray="5 7" opacity=".55"/>` : ''}
-      ${starCoreSvg(n, p, r, meta)}
-      <circle class="node-ring" cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="${meta.color}" stroke-width="${isHorse ? 2.8 : 2.2}"/>
-      <text class="node-name" x="${p.x}" y="${p.y + r + 26}" text-anchor="middle">${esc(n.name)}</text>
-      <text class="role" x="${p.x}" y="${p.y + r + 45}" text-anchor="middle">${esc(meta.label)}${n.era ? ' · ' + esc(n.era.split(' · ')[0]) : ''}</text>
-    </g>`;
-  }).join('');
-
-  svg.innerHTML = `<defs>
-    <radialGradient id="core-horse"><stop offset="0%" stop-color="#3B311B"/><stop offset="100%" stop-color="#11131D"/></radialGradient>
-    <radialGradient id="core-trainer"><stop offset="0%" stop-color="#362A14"/><stop offset="100%" stop-color="#10131C"/></radialGradient>
-    <radialGradient id="core-jockey"><stop offset="0%" stop-color="#123424"/><stop offset="100%" stop-color="#0E141B"/></radialGradient>
-    ${clips}
-  </defs>${gridLines}${eraLabels}${edgeMarkup}${nodeMarkup}`;
-
-  // ---------- 4. 拖曳平移（Pan）＋ 滑鼠滾輪縮放（Zoom） ----------
-  let dragging = false, moved = false, dragStartX = 0, dragStartY = 0, dragStartVB = null;
-
-  svg.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    dragging = true;
-    moved = false;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    dragStartVB = [...curVB];
-    svg.classList.add('grabbing');
-  });
-
-  window.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dxPx = e.clientX - dragStartX;
-    const dyPx = e.clientY - dragStartY;
-    if (Math.hypot(dxPx, dyPx) > 6) moved = true;
-    if (!moved) return;
-    const rect = svg.getBoundingClientRect();
-    const scaleX = dragStartVB[2] / Math.max(1, rect.width);
-    const scaleY = dragStartVB[3] / Math.max(1, rect.height);
-    const next = clampVB([
-      dragStartVB[0] - dxPx * scaleX,
-      dragStartVB[1] - dyPx * scaleY,
-      dragStartVB[2],
-      dragStartVB[3],
-    ]);
-    curVB = next;
-    targetVB = [...next];
-    applyVBNow();
-  });
-
-  window.addEventListener('pointerup', () => {
-    if (!dragging) return;
-    dragging = false;
-    svg.classList.remove('grabbing');
-  });
-
-  svg.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const factor = e.deltaY > 0 ? 1.14 : 0.88;
-    zoomBy(factor, e.clientX, e.clientY);
-  }, { passive: false });
-
-  $('#zoomIn').addEventListener('click', () => zoomBy(0.78));
-  $('#zoomOut').addEventListener('click', () => zoomBy(1.28));
-
-  // ---------- 5. 星體互動聚焦、探索進度與完整檔案抽屜 ----------
-  let activeId = null;
-  let activeRole = 'all';
-
-  function updateProgress(seenId) {
-    const seen = new Set(store.get('starsSeen', []));
-    const wasComplete = seen.size >= nodes.length;
-    if (seenId) {
-      seen.add(seenId);
-      store.set('starsSeen', [...seen]);
-      if (!wasComplete && seen.size >= nodes.length) toast(`已探索全部 ${nodes.length} 顆香港馬場星體！`);
-    }
-    if (progressEl) progressEl.textContent = `已探索 ${seen.size} / ${nodes.length} 顆星`;
+  function pointMarkup(p) {
+    const {node:n,kind,x,y} = p, core = kind==='core';
+    const photo = kind==='distant' ? '' : avatar(n);
+    const meta = TYPE[n.type];
+    const connection = p.parent ? `data-from="${p.parent.node.id}" aria-describedby="story-${n.id}"` : '';
+    return `<button type="button" data-id="${n.id}" ${connection} class="star-point ${kind}" style="left:${x}px;top:${y}px;--accent:${p.color || meta.color}" ${core?'aria-haspopup="dialog"':''}>
+      <span class="star-portrait">${photo}</span>
+      <span class="star-copy"><strong>${esc(n.name)}</strong>
+        ${core ? `<span class="star-en" data-no-i18n>${esc(n.en)}</span><span class="open-dossier"><span>查看檔案</span><span aria-hidden="true">↗</span></span>` : ''}
+        ${kind==='related' ? `<span class="link-kind">${p.label}</span>` : ''}
+      </span>
+      ${p.parent ? `<span hidden id="story-${n.id}">${esc(p.sentence)}</span>` : ''}
+    </button>`;
   }
-  updateProgress();
-
-  function applyHighlight(focusId) {
-    if (!focusId) {
-      $$('.node', svg).forEach((g) => {
-        g.classList.remove('active');
-        g.classList.toggle('dim', activeRole !== 'all' && g.dataset.role !== activeRole);
+  let shape = '';
+  function drawChart(animate = false) {
+    if (stage.dataset.view === 'list') return;
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return;
+    shape = w+'x'+h;
+    stage.classList.remove('reading-line');
+    const focusId = document.activeElement.closest('.star-point')?.dataset.id;
+    const overview = stage.dataset.view==='overview';
+    const plot = overview ? fullChart(w,h) : neighbourhood(w,h);
+    const positions = new Map(plot.map(p=>[p.node.id,p]));
+    const lines = overview ? edges.map(([a,b,t])=>line(positions.get(a),positions.get(b),t,true))
+      : plot.slice(1).map(p=>line(p.parent,p,p.type,p.kind==='distant'));
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    svg.innerHTML = instruments(w,h)+lines.join('');
+    $$('.line-target',svg).forEach(target=>{
+      target.onclick = e=>{ if (!dragged || !e.detail) readLine(target.parentNode); };
+    });
+    points.innerHTML = plot.map(pointMarkup).join('');
+    if (focusId) ($(`[data-id="${focusId}"]`, points) || $('.core',points))?.focus({preventScroll:true});
+    if (overview) highlight(null);
+    else if (!focusId) explain();
+    if (animate && !reduced) {
+      $$('.star-point', points).forEach((el,i) => {
+        const p = plot[i];
+        el.animate([{opacity:.22, translate:`${(w/2-p.x)*.12}px ${(h*.41-p.y)*.12}px`},{opacity:1, translate:'0 0'}],
+          {duration:390+i*19, easing:'cubic-bezier(.2,.7,.16,1)'});
       });
-      $$('.edge-grp', svg).forEach((el) => {
-        el.classList.remove('lit');
-        el.classList.toggle('dim', activeRole !== 'all');
-      });
-      return;
+      svg.animate([{opacity:.15},{opacity:1}],{duration:460});
     }
-    const linked = new Set([focusId]);
-    edges.forEach(([a, b]) => {
-      if (a === focusId) linked.add(b);
-      if (b === focusId) linked.add(a);
+  }
+  new ResizeObserver(()=>{
+    if (viewport.clientWidth+'x'+viewport.clientHeight!==shape) { drawChart(); camera(); }
+  }).observe(viewport);
+
+  function explain(link = arrival || links.get(selected)[0]) {
+    const story = $('#connectionStory');
+    const sentence = link?.sentence || '';
+    if (story.textContent !== translate(sentence)) story.textContent = sentence;
+  }
+  function highlight(id) {
+    stage.classList.remove('reading-line');
+    if (stage.dataset.view==='map') {
+      const from = id && $(`[data-id="${id}"]`,points)?.dataset.from;
+      explain(from ? describe(from,id) : undefined);
+    }
+    const neighbourhood = new Set([id,...(links.get(id)||[]).map(l=>l.node.id)]);
+    $$('.chart-line',svg).forEach(path => {
+      const active = id && (path.dataset.a===id || path.dataset.b===id);
+      path.classList.toggle('lit',!!active);
+      path.classList.toggle('dim',!!id && !active);
     });
-    $$('.node', svg).forEach((g) => {
-      g.classList.toggle('active', g.dataset.id === focusId);
-      g.classList.toggle('dim', !linked.has(g.dataset.id));
-    });
-    $$('.edge-grp', svg).forEach((el) => {
-      const hit = el.dataset.a === focusId || el.dataset.b === focusId;
-      el.classList.toggle('lit', hit);
-      el.classList.toggle('dim', !hit);
+    $$('.star-point',points).forEach(b=>{
+      const filtered = stage.dataset.view==='overview' && role!=='all' && role!==byId.get(b.dataset.id).type;
+      b.classList.toggle('dim',id ? !neighbourhood.has(b.dataset.id) : filtered);
     });
   }
-
-  function focus(id) {
-    activeId = id;
-    updateProgress(id);
-    const nodeIdx = nodes.findIndex((x) => x.id === id);
-    sfx?.star(nodeIdx >= 0 ? nodeIdx : 0);
-    applyHighlight(id);
-
-    // 鏡頭平滑置中飛往該星體
-    const p = posOf(byId[id]);
-    const zoomW = 1080;
-    const zoomH = (zoomW * WORLD_H) / WORLD_W;
-    panTo([p.x - zoomW * 0.5, p.y - zoomH * 0.5, zoomW, zoomH]);
-
-    const n = byId[id], meta = TYPE[n.type];
-    const statsHtml = n.stats?.length
-      ? `<div class="sky-stats">${n.stats.map(([v, l]) => `<div class="sky-stat"><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>`
-      : '';
-    const ped = n.pedigree;
-    const pedigreeHtml = ped
-      ? `<div class="sky-pedigree">
-          <div class="sky-ped-head">
-            <span>血統譜系 · PEDIGREE</span>
-            <span>${esc(ped.origin)} · ${esc(ped.coat)} · ${esc(ped.foaled)} 年生</span>
-          </div>
-          <div class="sky-ped-tree">
-            <div class="sky-ped-self">
-              <b>${esc(n.name)}</b>
-              <small>${esc(ped.style)}</small>
-            </div>
-            <div class="sky-ped-branch">
-              <div class="sky-ped-node sire"><em>父系 Sire</em><strong>${esc(ped.sire)}</strong></div>
-              <div class="sky-ped-node dam"><em>母系 Dam</em><strong>${esc(ped.dam)}</strong><span>外祖父：${esc(ped.damsire)}</span></div>
-            </div>
-          </div>
-        </div>`
-      : '';
-    const msHtml = n.milestones?.length
-      ? `<div class="sky-sec-lbl">重要里程碑</div><ol class="sky-timeline">${n.milestones.map(([yr, txt]) => `<li><b>${esc(yr)}</b><span>${esc(txt)}</span></li>`).join('')}</ol>`
-      : '';
-    const factHtml = n.fact
-      ? `<div class="sky-fact"><b>幕後故事與冷知識</b><p>${esc(n.fact)}</p></div>`
-      : '';
-    const rel = edges.filter((e) => e[0] === id || e[1] === id).map(([a, b, t]) => {
-      const o = byId[a === id ? b : a];
-      if (!o) return '';
-      const st = EDGE_STYLE[t] || EDGE_STYLE.trains;
-      return `<li><button type="button" class="sky-jump-btn" data-jump="${o.id}" style="border-color:${st.color}55"><i style="background:${st.color}"></i>${st.label} · ${esc(o.name)} →</button></li>`;
-    }).join('');
-
-    const avatarHtml = n.img
-      ? `<div class="sky-modal-photo"><img src="${esc(n.img)}" alt="${esc(n.name)}"></div>`
-      : `<div class="sky-modal-photo sky-emblem-avatar" style="border-color:${meta.color}">${n.type === 'horse' ? '馬' : n.type === 'trainer' ? '練' : '騎'}</div>`;
-
-    const routeBarHtml = route
-      ? `<div class="sky-modal-route">
-          <span>導讀路線：<b>${esc(route.name)}</b>（${step + 1} / ${route.steps.length}）</span>
-          <button class="btn btn-sm" type="button" id="modalRouteNext">${step < route.steps.length - 1 ? '下一顆星 →' : '完成導讀'}</button>
-        </div>`
-      : '';
-
-    $('#profile').innerHTML = `
-      <div class="sky-modal-grid">
-        <div class="sky-modal-left">
-          <div class="sky-modal-hero">
-            ${avatarHtml}
-            <div>
-              <p class="kicker" style="margin:0"><span class="saddle">${n.type === 'horse' ? '馬' : n.type === 'trainer' ? '練' : '騎'}</span>${esc(meta.label)}</p>
-              <h2 class="sky-modal-name">${esc(n.name)}</h2>
-              <p class="muted" style="margin:2px 0 0;font-size:13.5px">${esc(n.en)}${n.era ? ' · ' + esc(n.era) : ''}</p>
-              ${n.imgCredit ? `<p class="note" style="margin:4px 0 0;font-size:10.5px">參考：${esc(n.imgCredit)}</p>` : ''}
-            </div>
-          </div>
-          ${statsHtml}
-          ${pedigreeHtml}
-          ${rel ? `<div class="sky-sec-lbl">相關星體連線（點選跳轉）</div><ul class="sky-rel-list">${rel}</ul>` : ''}
-        </div>
-        <div class="sky-modal-right">
-          <div class="sky-sec-lbl" style="margin-top:0">${n.type === 'horse' ? '名駒故事' : '人物故事'}</div>
-          <p class="sky-bio">${esc(n.bio)}</p>
-          ${msHtml}
-          ${factHtml}
-          ${n.src ? `<p class="sky-src">資料來源：${esc(n.src)}</p>` : ''}
-          <div class="entry-actions" style="margin-top:16px">
-            <button class="btn btn-sm" type="button" id="savePerson">儲入馬票簿</button>
-            ${n.type === 'horse' ? `<a class="btn btn-ghost btn-sm" href="play.html">去落場體驗賽馬 →</a>` : ''}
-          </div>
-        </div>
-      </div>
-      ${routeBarHtml}`;
-
-    $('#savePerson').addEventListener('click', () => {
-      tickets.add({ type: 'person', key: 'person-' + id, title: `${meta.label}：${n.name}`, detail: n.bio, link: 'stars.html' });
+  function readLine(group) {
+    const {a,b} = group.dataset;
+    stage.classList.add('reading-line');
+    explain(describe(a,b));
+    $$('.chart-line',svg).forEach(line=>{
+      line.classList.toggle('lit',line===group);
+      line.classList.toggle('dim',line!==group);
     });
-    $$('[data-jump]', $('#profile')).forEach((b) => b.addEventListener('click', () => focus(b.dataset.jump)));
-    $('#modalRouteNext')?.addEventListener('click', () => {
-      if (step < route.steps.length - 1) { step++; showStep(); }
-      else { route = null; routeNote.hidden = true; $$('#routes button').forEach((x) => x.classList.remove('active')); clearFocus(true); }
+    $$('.star-point',points).forEach(point=>{
+      point.classList.toggle('dim',point.dataset.id!==a && point.dataset.id!==b);
     });
-    drawer.hidden = false;
-    drawer.classList.add('open');
   }
+  svg.addEventListener('pointerover',e=>{
+    if (e.pointerType==='mouse' && !e.buttons && e.target.matches('.line-target')) readLine(e.target.parentNode);
+  });
+  svg.addEventListener('pointerout',e=>{
+    if (e.pointerType==='mouse' && stage.classList.contains('reading-line')) highlight(null);
+  });
+  viewport.addEventListener('click',e=>{
+    if (dragged && e.detail) return;
+    if (!e.target.matches('.line-target') && stage.classList.contains('reading-line')) highlight(null);
+  });
+  let hoveredPoint;
+  for (const type of ['pointermove','focusin']) points.addEventListener(type,e=>{
+    const b=e.target.closest('.star-point');
+    if (!b || e.pointerType==='touch' || e.buttons) return;
+    if (type==='pointermove' && hoveredPoint===b) return;
+    hoveredPoint=type==='pointermove' ? b : null;
+    if (type==='focusin' && !b.matches(':focus-visible')) return;
+    highlight(b.dataset.id);
+    if (type==='focusin' && scale>1) {
+      dx=scale*(viewport.clientWidth/2-b.offsetLeft);
+      dy=scale*(viewport.clientHeight/2-b.offsetTop);
+      camera(true);
+    }
+  });
+  for (const type of ['pointerout','focusout']) points.addEventListener(type,e=>{
+    if (!e.relatedTarget?.closest?.('.star-point')) {
+      hoveredPoint=null;
+      highlight(null);
+    }
+  });
+  points.addEventListener('click',e=>{
+    const b=e.target.closest('.star-point');
+    if (!b || (dragged && e.detail)) return;
+    if (b.classList.contains('core')) openProfile(selected,b);
+    else {
+      endRoute();
+      select(b.dataset.id,true,b.dataset.from);
+      if (e.detail===0) $('.core',points).focus({preventScroll:true});
+    }
+  });
 
-  function clearFocus(resetCamera = false) {
-    activeId = null;
-    drawer.classList.remove('open');
-    drawer.hidden = true;
-    if (resetCamera) panTo(DEFAULT_VB);
-    applyHighlight(null);
+  function updateNav() {
+    $('#starBack').hidden = !trail.length || !!route || stage.dataset.view!=='map';
+    $('#chartHint').hidden = !$('#starBack').hidden;
+    if (stage.dataset.view==='map') explain();
   }
-
-  $('#closeStar').addEventListener('click', () => clearFocus(false));
-  drawer.addEventListener('click', (e) => { if (e.target === drawer) clearFocus(false); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) clearFocus(false); });
-  $('#resetView').addEventListener('click', () => {
-    route = null;
-    routeNote.hidden = true;
-    $$('#routes button').forEach((x) => x.classList.remove('active'));
-    clearFocus(true);
+  function setView(view) {
+    stage.dataset.view = view;
+    $('#directory').hidden = view!=='list';
+    $('#skyChart').hidden = view==='list';
+    $('#skySpace').hidden = view==='list';
+    if (view==='overview') $('#skyChart').prepend(filters);
+    else if (!$('#directory').contains(filters)) $('#directory').prepend(filters);
+    $$('#skyView button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+    if (view==='list') filterList();
+    else {
+      search.value='';
+      searchOrigin=null;
+      if (view==='overview') updateFilterControls(nodes.filter(n=>role==='all'||n.type===role).length);
+      resetZoom();
+      drawChart(true);
+    }
+    updateNav();
+  }
+  function select(id, record = true, from = selected) {
+    if (id!==selected && record) trail.push(selected);
+    arrival = describe(from,id);
+    selected = id;
+    remember(id);
+    sfx?.star(nodes.indexOf(byId.get(id)));
+    setView('map');
+    $('#atlasLive').textContent = arrival?.sentence || byId.get(id).name;
+  }
+  $('#starBack').onclick = () => { if (trail.length) select(trail.pop(),false); };
+  $$('#skyView button').forEach(b => b.onclick=()=>{
+    endRoute();
+    searchOrigin=null;
+    setView(b.dataset.view);
   });
-  svg.addEventListener('click', (e) => {
-    if (moved) return;
-    if (!e.target.closest('.node')) clearFocus(false);
+
+  // The directory doubles as search results. Keep the original view when clearing a query.
+  function normalize(s) {
+    return s.normalize('NFKD').replace(/[\u0300-\u036f\s.·-]/g,'').replace(/[槍鎗]/g,'枪').toLowerCase();
+  }
+  function updateFilterControls(count) {
+    $('#listCount').textContent = count+' / '+nodes.length;
+    $$('#roleFilter button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.role===role)));
+  }
+  function filterList() {
+    const q=normalize(search.value);
+    const matches=nodes.filter(n=>(role==='all'||n.type===role) &&
+      (!q || [n.name,n.en,n.era,translate(n.name),translate(n.era),window.MJP_I18N_PACKS.translateText(n.name,'zh-CN')]
+        .some(v=>v && normalize(v).includes(q))));
+    updateFilterControls(matches.length);
+    $('#noStars').hidden=!!matches.length;
+    $('#skyList').innerHTML=matches.map(n=>`<li>
+      <button type="button" class="sky-list-item" data-id="${n.id}" aria-haspopup="dialog">
+        <span class="atlas-thumb">${avatar(n)}</span>
+        <span class="atlas-record"><strong>${esc(n.name)}</strong><span class="record-meta"><span>${TYPE[n.type].label}</span><span>${esc(n.era)}</span></span></span>
+        ${seen.has(n.id)?'<span class="seen-mark" aria-label="已探索">✓</span>':''}
+      </button>
+      <button type="button" class="locate-star" data-locate="${n.id}" aria-label="在星圖顯示" title="在星圖顯示"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></svg></button>
+    </li>`).join('');
+  }
+  $('#skyList').onclick=e=>{
+    const b=e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.locate) {
+      select(b.dataset.locate);
+      stage.scrollIntoView({block:'start', behavior:'instant'});
+      $('.core',points)?.focus({preventScroll:true});
+    } else openProfile(b.dataset.id,b);
+  };
+  $$('#roleFilter button').forEach(b=>b.onclick=()=>{
+    role=b.dataset.role;
+    if (stage.dataset.view==='overview') {
+      updateFilterControls(nodes.filter(n=>role==='all'||n.type===role).length);
+      highlight(null);
+    } else filterList();
   });
-
-  $$('.node', svg).forEach((g) => {
-    g.addEventListener('click', (e) => {
-      if (moved) { e.stopPropagation(); return; }
-      focus(g.dataset.id);
-    });
-    g.addEventListener('mouseenter', () => { if (!activeId && !dragging) applyHighlight(g.dataset.id); });
-    g.addEventListener('mouseleave', () => { if (!activeId && !dragging) applyHighlight(null); });
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focus(g.dataset.id); } });
+  search.addEventListener('input',()=>{
+    if (stage.dataset.view!=='list' && search.value) {
+      searchOrigin=stage.dataset.view;
+      endRoute();
+      role='all';
+      setView('list');
+    } else if (!search.value && searchOrigin) setView(searchOrigin);
+    else filterList();
   });
+  search.addEventListener('keydown',e=>{
+    if (e.key==='Enter' && !e.isComposing && stage.dataset.view==='list') {
+      const first=$('.sky-list-item');
+      if (first) { e.preventDefault(); openProfile(first.dataset.id,search); }
+    }
+  });
+  $('#clearSearch').onclick=()=>{search.value='';role='all';filterList();search.focus();};
+  window.addEventListener('mjp:lang',()=>{if (stage.dataset.view==='list') filterList();});
 
-  // 導讀路線
-  let route = null, step = 0;
-  $('#routes').innerHTML = routes.map((r, i) => `<button type="button" data-r="${i}">${esc(r.name)}</button>`).join('');
-  $$('#routes button').forEach((b) => b.addEventListener('click', () => {
-    const isSame = b.classList.contains('active');
-    $$('#routes button').forEach((x) => x.classList.remove('active'));
-    if (isSame) { route = null; routeNote.hidden = true; clearFocus(true); return; }
-    b.classList.add('active');
-    route = routes[Number(b.dataset.r)];
-    step = 0;
-    showStep();
-  }));
-
+  // Routes stay on the chart, so the story, the current stop and the next step remain visible.
+  $('#routes').innerHTML=routes.map((r,i)=>`<button type="button" data-r="${i}"><span class="route-index" data-no-i18n>${pad(i+1)}</span><span>${esc(r.name)}</span><span class="route-arrow" aria-hidden="true">↗</span></button>`).join('');
+  function endRoute() {
+    route=null;
+    $('#routeShelf').hidden=false;
+    $('#routeNote').hidden=true;
+    updateNav();
+  }
   function showStep() {
-    focus(route.steps[step]);
-    routeNote.hidden = false;
-    routeNote.innerHTML = `<div class="sky-route-kicker">${esc(route.name)} · ${step + 1} / ${route.steps.length}</div>
-      <p class="sky-route-copy">${esc(route.note)}</p>
-      <button class="btn btn-sm" type="button" id="stepNext">${step < route.steps.length - 1 ? '下一顆星 →' : '完成導讀'}</button>`;
-    $('#stepNext').addEventListener('click', () => {
-      if (step < route.steps.length - 1) { step++; showStep(); }
-      else { route = null; routeNote.hidden = true; $$('#routes button').forEach((x) => x.classList.remove('active')); clearFocus(true); }
-    });
-  }
-
-  // 身份篩選
-  $$('#roleFilter button').forEach((b) => b.addEventListener('click', () => {
-    activeRole = b.dataset.role;
-    $$('#roleFilter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    if (activeId) clearFocus(false);
-    else applyHighlight(null);
-  }));
-
-  // 即時搜尋 24 顆星體（輸入精準命中單一星體時可自動聚焦）
-  $('#search').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    if (!q) { applyHighlight(activeId); return; }
-    const hits = nodes.filter((n) => (n.name + n.en + (n.era || '')).toLowerCase().includes(q));
-    const hitSet = new Set(hits.map((n) => n.id));
-    $$('.node', svg).forEach((g) => g.classList.toggle('dim', !hitSet.has(g.dataset.id)));
-    $$('.edge-grp', svg).forEach((l) => l.classList.toggle('dim', !(hitSet.has(l.dataset.a) || hitSet.has(l.dataset.b))));
-    if (hits.length === 1) {
-      const p = posOf(hits[0]);
-      panTo([p.x - 520, p.y - 280, 1040, (1040 * WORLD_H) / WORLD_W]);
+    const id=route.steps[step];
+    $('#routeShelf').hidden=true;
+    const note=$('#routeNote');
+    note.hidden=false;
+    note.innerHTML=`<div class="route-copy"><div><b data-no-i18n>${pad(step+1)} / ${pad(route.steps.length)}</b><strong>${esc(route.name)}</strong></div><p>${esc(route.note)}</p></div>
+      <div class="route-actions"><button type="button" id="stepPrev" ${step?'':'disabled'} aria-label="上一顆星">←</button>
+      <button type="button" id="stepNext">${step===route.steps.length-1?'完成導讀':'下一顆星 →'}</button>
+      <button type="button" id="leaveRoute" aria-label="退出導讀">×</button></div>`;
+    $('#stepPrev').onclick=()=>moveStep(-1);
+    $('#stepNext').onclick=()=>moveStep(1);
+    $('#leaveRoute').onclick=finishRoute;
+    if (drawer.open) {
+      arrival=describe(selected,id);
+      selected=id;
+      drawChart();
+      updateNav();
+      openProfile(id);
+    } else {
+      select(id,false);
+      $('#stepNext').focus({preventScroll:true});
     }
-  });
+  }
+  function moveStep(dir) {
+    if (step+dir<0) return;
+    if (step+dir>=route.steps.length) return finishRoute();
+    step+=dir;
+    showStep();
+  }
+  function finishRoute() {
+    const index=routes.indexOf(route);
+    if (drawer.open) closeProfile();
+    endRoute();
+    $(`[data-r="${index}"]`, $('#routes'))?.focus({preventScroll:true});
+  }
+  $('#routes').onclick=e=>{
+    const b=e.target.closest('button');
+    if (!b) return;
+    if (selected!==routes[b.dataset.r].steps[0]) trail.push(selected);
+    route=routes[b.dataset.r];step=0;
+    showStep();
+    stage.scrollIntoView({block:'start',behavior:'instant'});
+  };
 
-  applyVBNow();
+  // Native modal keeps the directory's scroll position and returns to the originating control.
+  function openProfile(id, trigger) {
+    const n=byId.get(id);
+    if (!n) return;
+    if (!drawer.open) {
+      returnFocus=trigger;
+      scrollYBefore=window.scrollY;
+      document.body.style.setProperty('--sky-scroll-top',-scrollYBefore+'px');
+      document.body.classList.add('sky-profile-open');
+    }
+    profileId=id;
+    remember(id);
+    sfx?.star(nodes.indexOf(n));
+    profile.innerHTML=window.renderStarProfile({n,meta:TYPE[n.type],links:links.get(id),route,step});
+    drawer.hidden=false;
+    if (!drawer.open) drawer.showModal();
+    const notice=$('.toast');
+    if (notice) drawer.append(notice);
+    profile.scrollTop=0;
+    $('#closeStar').focus({preventScroll:true});
+  }
+  function closeProfile() {
+    if (!drawer.open) return;
+    drawer.close();
+    drawer.hidden=true;
+    const notice=$('.toast',drawer);
+    if (notice) document.body.append(notice);
+    document.body.classList.remove('sky-profile-open');
+    document.body.style.removeProperty('--sky-scroll-top');
+    if (stage.dataset.view==='list') {
+      const id=returnFocus?.dataset.id;
+      filterList();
+      if (id) returnFocus=$(`.sky-list-item[data-id="${id}"]`);
+    } else if (profileId!==selected) {
+      select(profileId);
+    }
+    window.scrollTo({top:scrollYBefore,behavior:'instant'});
+    const fallback=stage.dataset.view==='list'?search:$('.core',points);
+    (returnFocus?.isConnected ? returnFocus : fallback)?.focus({preventScroll:true});
+  }
+  $('#closeStar').onclick=closeProfile;
+  drawer.addEventListener('cancel',e=>{e.preventDefault();closeProfile();});
+  drawer.addEventListener('click',e=>{if(e.target===drawer) closeProfile();});
+  profile.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.jump) {
+      endRoute();
+      openProfile(b.dataset.jump);
+    } else if (b.id==='savePerson') {
+      const n=byId.get(profileId);
+      tickets.add({type:'person',key:'person-'+n.id,title:TYPE[n.type].label+'：'+n.name,detail:n.bio,link:'stars.html?star='+n.id});
+      const notice=$('.toast'); if(notice) drawer.append(notice);
+    } else if (b.id==='modalRouteNext') moveStep(1);
+    else if (b.id==='modalRoutePrev') moveStep(-1);
+  });
+  setView('map');
+  if (byId.has(params.get('star'))) openProfile(selected,$('.core',points));
 })();

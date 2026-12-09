@@ -2,6 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>我的馬票簿｜馬照跑</title>
 <meta name="description" content="收藏你喺馬照跑儲落嘅結果卡、冷知識卡、人物卡同入場卡。">
@@ -9,13 +10,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/utility-polish.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="tickets">
 <main id="main">
-  <header class="page-hero wrap">
-    <p class="kicker"><span class="saddle">★</span>My Ticket Book</p>
+  <header class="bs-masthead" style="padding-bottom:18px">
+    <div class="bs-meta-bar">
+      <span>PERSONAL ARCHIVE · LOCAL STORAGE</span>
+      <span>無需註冊 · 本機收藏</span>
+    </div>
     <h1>我的馬票簿</h1>
-    <p class="lead">你喺網站儲落嘅卡都喺度。紀錄只存喺呢部機嘅瀏覽器，唔使註冊。</p>
+    <p class="lead" style="margin:0;color:var(--mu)">你喺網站儲落嘅結果卡、冷知識卡、人物卡同入場卡都收錄喺度。</p>
   </header>
   <section class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
@@ -30,20 +37,24 @@
 <script>
 (() => {
   const { $, $$, esc, tickets } = window.MJPUI;
+  const tr = s => window.MJP_I18N?.t(s) ?? s;
   let type = 'all';
   function render() {
     const all = tickets.all(), T = tickets.types;
     const counts = all.reduce((m, t) => (m[t.type] = (m[t.type] || 0) + 1, m), {});
     $('#filters').innerHTML = [['all', '全部', all.length], ...Object.entries(T).map(([k, v]) => [k, v[0], counts[k] || 0])]
-      .map(([k, l, n]) => `<button type="button" data-t="${k}" aria-pressed="${k === type}">${l} ${n}</button>`).join('');
+      .map(([k, l, n]) => `<button type="button" data-t="${k}" aria-pressed="${k === type}">${esc(tr(l))} ${n}</button>`).join('');
     $$('#filters button').forEach(b => b.addEventListener('click', () => { type = b.dataset.t; render(); }));
     const list = all.filter(t => type === 'all' || t.type === type);
     $('#list').innerHTML = list.length ? list.map(t => {
       const [label, col] = T[t.type] || ['卡', '#A6A298'];
-      return `<article class="ticket"><div class="stub" style="background:${col}">${label}</div>
-        <div class="main"><h3>${t.link ? `<a href="${esc(t.link)}">${esc(t.title)}</a>` : esc(t.title)}</h3><p class="note" style="margin:4px 0 0">${esc(t.detail || '')}</p><p class="note" style="margin:4px 0 0">${new Date(t.savedAt).toLocaleDateString('zh-HK')}</p></div>
-        <button class="x" type="button" data-rm="${esc(t.id)}" aria-label="刪除：${esc(t.title)}">刪除</button></article>`;
-    }).join('') : `<div class="card"><p style="margin:0">未有卡。試下 <a href="play.html">落場跑一場</a>、<a href="daily.html">撕今日嘅冷知識</a>，或者 <a href="guide.html">整一張入場卡</a>。</p></div>`;
+      const localized = window.MJP_FLOWS?.renderTicket(t, window.MJP_I18N?.getLang()) || {};
+      const title = localized.title ?? tr(t.title), detail = localized.detail ?? tr(t.detail || '');
+      const date = window.MJP_I18N?.formatDate(t.savedAt) || new Date(t.savedAt).toLocaleDateString('zh-HK');
+      return `<article class="ticket"><div class="stub" style="background:${col}">${esc(tr(label))}</div>
+        <div class="main"><h3>${t.link ? `<a href="${esc(t.link)}">${esc(title)}</a>` : esc(title)}</h3><p class="note" style="margin:4px 0 0">${esc(detail)}</p><p class="note" style="margin:4px 0 0"><time datetime="${esc(t.savedAt)}">${esc(date)}</time></p></div>
+        <button class="x" type="button" data-rm="${esc(t.id)}" aria-label="${esc(tr('刪除'))}: ${esc(title)}">${esc(tr('刪除'))}</button></article>`;
+    }).join('') : `<div class="card"><p style="margin:0">${esc(tr('未有卡。試下'))} <a href="play.html">${esc(tr('落場跑一場'))}</a>${esc(tr('、'))}<a href="daily.html">${esc(tr('撕今日嘅冷知識'))}</a>${esc(tr('，或者'))} <a href="guide.html">${esc(tr('整一張入場卡'))}</a>${esc(tr('。'))}</p></div>`;
     $$('[data-rm]').forEach(b => b.addEventListener('click', () => { tickets.remove(b.dataset.rm); render(); }));
     const clr = $('#clearTickets');
     if (clr) {
@@ -51,11 +62,25 @@
       clr.onclick = () => { all.forEach(t => tickets.remove(t.id)); render(); };
     }
   }
+  $('#list').setAttribute('data-no-i18n', 'true');
+  $('#filters').setAttribute('data-no-i18n', 'true');
+  window.addEventListener('mjp:lang', render);
   render();
 })();
 </script>
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>

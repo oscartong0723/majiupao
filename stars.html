@@ -2,6 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>馬場星空｜馬照跑</title>
 <meta name="description" content="橫跨五十年、24 顆香港賽馬傳奇星體與人物關係星象網，支援拖曳探索與縮放聚焦。">
@@ -9,74 +10,98 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/star-atlas.css">
+<link rel="stylesheet" href="assets/star-profile.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="stars">
 <main id="main" class="sky-main">
-  <!-- 全幅可拖曳縮放星象館關係網（24 顆香港賽馬星體） -->
-  <section class="sky-stage" id="skyStage" aria-label="24 顆名駒、練馬師同騎師互動星空關係網">
-    <!-- 動態深空銀河與視差星塵背景 -->
-    <canvas class="sky-dust" id="skyDust" aria-hidden="true"></canvas>
-
-    <!-- 頂部懸浮星象控制列 -->
-    <div class="sky-top">
-      <div class="sky-brand">
-        <span class="saddle">識</span>
-        <div>
-          <span class="sky-kicker">RACING GALAXY · 24 STARS</span>
-          <h1 class="sky-title">馬場星空</h1>
+  <section id="skyStage" class="atlas" data-view="map" aria-labelledby="atlasTitle">
+    <div id="skySpace" aria-hidden="true"><canvas id="skyDust"></canvas></div>
+    <header class="atlas-head">
+      <div class="atlas-brand">
+        <h1 id="atlasTitle">馬場星空</h1>
+        <div id="skyProgress"><span>已探索</span> <strong id="seenCount" data-no-i18n>0</strong><span data-no-i18n> / 24</span></div>
+      </div>
+      <div class="atlas-tools">
+        <div id="skyView" role="group" aria-label="顯示方式">
+          <button type="button" data-view="map" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="16" r="2.5"/><circle cx="11" cy="5" r="2.5"/><circle cx="19" cy="13" r="2.5"/><path d="M6 14l4-7m3 0 4 4M8 16l8-2"/></svg>關係圖</button>
+          <button type="button" data-view="overview" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg>全景</button>
+          <button type="button" data-view="list" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h2m3 0h13M3 12h2m3 0h13M3 19h2m3 0h13"/></svg>列表</button>
+        </div>
+        <label class="atlas-search">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="search" type="search" placeholder="搜尋人馬" aria-label="搜尋人物或名駒" autocomplete="off" aria-controls="skyList">
+        </label>
+      </div>
+    </header>
+    <div id="skyChart">
+      <div id="skyViewport" role="group" aria-label="人馬關係星圖">
+        <div id="skyPlane">
+          <svg id="starmap" aria-hidden="true"></svg>
+          <div id="starPoints"></div>
         </div>
       </div>
-
-      <div class="sky-controls">
-        <div class="sky-routes" id="routes" role="group" aria-label="導讀路線"></div>
-        <div class="sky-roles" id="roleFilter" role="group" aria-label="篩選身份">
+      <div class="atlas-dock">
+        <button type="button" id="starBack" hidden><span aria-hidden="true">←</span> 返回上一顆星</button>
+        <span id="chartHint">點選人馬或連線</span>
+        <span id="connectionStory"></span>
+        <div id="lineLegend" role="group" aria-label="連線圖例"></div>
+        <div class="chart-zoom">
+          <button type="button" id="zoomOut" aria-label="縮小">−</button>
+          <button type="button" id="resetView" aria-label="重設視角"><span id="zoomPct" data-no-i18n>100%</span></button>
+          <button type="button" id="zoomIn" aria-label="放大">+</button>
+        </div>
+      </div>
+    </div>
+    <section id="directory" hidden aria-label="人馬名錄">
+      <div class="archive-tools">
+        <div id="roleFilter" role="group" aria-label="篩選身份">
           <button type="button" data-role="all" aria-pressed="true">全部</button>
           <button type="button" data-role="horse" aria-pressed="false">名駒</button>
           <button type="button" data-role="trainer" aria-pressed="false">練馬師</button>
           <button type="button" data-role="jockey" aria-pressed="false">騎師</button>
         </div>
-        <input class="sky-search" id="search" type="search" placeholder="搜尋 24 顆星…" aria-label="搜尋人物或名駒">
+        <span id="listCount" role="status" data-no-i18n></span>
       </div>
-    </div>
-
-    <!-- 可自由拖曳與滾輪縮放嘅 24 星體星座 SVG -->
-    <svg id="starmap" class="sky-svg" viewBox="0 0 2280 1220" preserveAspectRatio="xMidYMid meet" role="group" aria-label="香港賽馬五十年人物與名駒關係星圖"></svg>
-
-    <!-- 導讀路線浮動解說卡 -->
-    <div class="sky-route-card" id="routeNote" aria-live="polite" hidden></div>
-
-    <!-- 左下角圖例與探索進度 -->
-    <div class="sky-legend">
-      <span><i style="background:#F2C94C"></i>訓練</span>
-      <span><i style="background:#24B865"></i>策騎</span>
-      <span><i style="background:#E64652"></i>騎轉練</span>
-      <span><i style="background:#3B6CFF"></i>傳承</span>
-      <span><i style="background:#4EA8DE"></i>馬王星軌</span>
-      <span class="sky-hint" id="skyProgress">已探索 0 / 24 顆星</span>
-    </div>
-
-    <!-- 右下角星空縮放與全景重置控制 -->
-    <div class="sky-zoom-dock" aria-label="星空縮放控制">
-      <button type="button" id="zoomOut" title="縮小">−</button>
-      <span id="zoomPct">100%</span>
-      <button type="button" id="zoomIn" title="放大">+</button>
-      <button type="button" id="resetView" class="sky-zoom-reset" title="重設全景">↺ 全景</button>
-    </div>
-
-    <!-- 置中寬版名駒血統與人物檔案視窗（電腦網頁端聚焦閱讀，取代右側窄欄） -->
-    <div class="sky-modal-backdrop" id="starDrawer" hidden role="dialog" aria-modal="true" aria-live="polite">
+      <ul id="skyList"></ul>
+      <div id="noStars" hidden><p>找不到符合的人馬</p><button type="button" id="clearSearch">清除搜尋及篩選</button></div>
+    </section>
+    <nav class="atlas-routes" aria-label="導讀路線">
+      <div id="routeShelf">
+        <h2><svg aria-hidden="true" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="m19 8-3 8-8 4 4-9zM12 11l4 5"/></svg>導讀路線</h2>
+        <div id="routes"></div>
+      </div>
+      <div id="routeNote" hidden></div>
+    </nav>
+    <span id="atlasLive" class="sr-only" role="status" aria-live="polite"></span>
+    <dialog class="sky-modal-backdrop" id="starDrawer" hidden aria-labelledby="starProfileTitle">
       <article class="sky-modal">
         <button class="drawer-close sky-modal-close" type="button" id="closeStar" aria-label="關閉檔案">×</button>
         <div class="sky-modal-body" id="profile"></div>
       </article>
-    </div>
+    </dialog>
   </section>
 </main>
 <script src="assets/data.js"></script>
 <script src="assets/common.js"></script>
-<script src="assets/pages/stars.js"></script>
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script src="assets/star-field.js"></script>
+<script src="assets/star-profile.js"></script>
+<script src="assets/pages/stars.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>

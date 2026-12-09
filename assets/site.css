@@ -2629,19 +2629,25 @@ body[data-page="play"] .site-foot { margin-top: 0; border-top: 1px solid var(--l
   gap: 8px;
   flex-wrap: wrap;
 }
-.bc-next-cue {
-  font-size: 12px;
+body[data-page="play"] .bc-next-cue {
+  display: block;
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--yel);
-  background: rgba(242, 201, 76, 0.14);
-  border: 1px solid rgba(242, 201, 76, 0.35);
-  border-radius: 999px;
-  padding: 4px 12px;
-}
-.bc-next-cue.ready {
-  color: #9BF6B8;
-  background: rgba(36, 184, 101, 0.16);
-  border-color: rgba(36, 184, 101, 0.45);
+  line-height: 1.6;
+  color: #dce8ff;
+  background: #111e42;
+  border: 1px solid #334e7c;
+  border-inline-start: 3px solid #a9c3ff;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .bc-act-col {
   display: flex;
@@ -4342,49 +4348,15 @@ time {
   }
 }
 
-/* 4. Magnetic CTA Physics */
-.btn {
-  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
-}
+/* 4. Quiet tactile buttons (no magnetic wobble, no 3D tilt glow) */
 .btn:hover {
-  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2px), 0);
+  transform: translateY(-1px);
 }
 .btn:active:not(:disabled) {
-  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.98);
+  transform: scale(0.99);
 }
 
-/* 5. Cursor-Tracked Specular Gold Sheen + 3D Micro-Tilt */
-.entry-card,
-.ec-card,
-.ec-pdp-media,
-.almanac-sheet {
-  position: relative;
-  transform-style: preserve-3d;
-  transition: transform 0.32s var(--ease), border-color 0.22s, box-shadow 0.25s;
-}
-.entry-card::after,
-.ec-card::after,
-.ec-pdp-media::after,
-.almanac-sheet::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: 0;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(242, 201, 76, 0.16), transparent 65%);
-  transition: opacity 0.28s ease;
-  z-index: 4;
-}
-.mjp-tilting {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) !important;
-  transition: transform 0.08s linear;
-}
-.mjp-tilting::after {
-  opacity: 1;
-}
-
-/* 6. Contextual Canvas Cursor Micro-Badge */
+/* 5. Contextual Canvas Cursor Micro-Badge */
 .mjp-cursor {
   position: fixed;
   top: 0;
@@ -4392,15 +4364,15 @@ time {
   z-index: 150;
   pointer-events: none;
   padding: 5px 10px;
-  border-radius: 4px;
-  background: rgba(9, 11, 16, 0.9);
-  border: 1px solid rgba(242, 201, 76, 0.55);
-  color: var(--yel);
+  border-radius: 3px;
+  background: rgba(14, 18, 16, 0.92);
+  border: 1px solid rgba(214, 178, 94, 0.55);
+  color: #D6B25E;
   font-family: var(--num);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
   opacity: 0;
   transition: opacity 0.18s ease;
   will-change: transform, opacity;
@@ -4409,28 +4381,34 @@ time {
   opacity: 1;
 }
 
+/* Language switcher tag */
+.lang-tag {
+  font-family: var(--num);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+  margin-right: 2px;
+}
+
 /* ==========================================================================
-   SHA TIN FIELD SHOOT SHOWCASE (Guide & About Original Footage Grid)
+   SHA TIN FIELD SHOOT SHOWCASE & HONG KONG BROADSHEET LAYOUT
    ========================================================================== */
 .field-grid {
   display: grid;
-  gap: 18px;
+  gap: 24px;
 }
 .field-grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .field-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .field-card {
   margin: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)), var(--card);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line2);
+  border-radius: 0;
+  padding-top: 14px;
   display: flex;
   flex-direction: column;
-  transition: border-color .22s, transform .24s var(--ease);
-}
-.field-card:hover {
-  border-color: rgba(242, 201, 76, 0.42);
-  transform: translateY(-2px);
+  gap: 10px;
 }
 .field-card video,
 .field-card img {
@@ -4438,36 +4416,121 @@ time {
   aspect-ratio: 16 / 10;
   object-fit: cover;
   display: block;
-  background: #07080B;
+  background: #0F1210;
+  border-radius: 2px;
 }
 .field-card figcaption {
-  padding: 14px 16px 16px;
+  padding: 2px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 .field-card figcaption strong {
   font-family: var(--display);
-  font-size: 16px;
-  color: var(--wh);
+  font-size: 17px;
+  line-height: 1.35;
 }
 .field-card figcaption .note {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .field-tag {
-  align-self: flex-start;
   font-family: var(--num);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: rgba(242, 201, 76, 0.14);
-  border: 1px solid rgba(242, 201, 76, 0.35);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--yel);
 }
-@media (max-width: 860px) {
-  .field-grid.g2,
-  .field-grid.g3 { grid-template-columns: 1fr; }
+
+/* Asymmetric Broadsheet Editorial Components */
+.bs-masthead {
+  padding: 44px var(--gut) 28px;
+  max-width: var(--wrap);
+  margin: 0 auto;
 }
+.bs-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  margin-bottom: 22px;
+  border-top: 2px solid currentColor;
+  border-bottom: 1px solid var(--line2);
+  font-family: var(--num);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mu);
+}
+.bs-masthead h1 {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(38px, 5.2vw, 66px);
+  line-height: 1.08;
+  margin: 0 0 14px;
+  letter-spacing: -0.02em;
+}
+.bs-lead-grid {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gut) 48px;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 40px;
+  border-bottom: 1px solid var(--line2);
+}
+.bs-lead-main p {
+  font-size: 17.5px;
+  line-height: 1.85;
+  margin: 0 0 16px;
+}
+.bs-lead-side {
+  border-left: 1px solid var(--line2);
+  padding-left: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.bs-note-item {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.bs-note-item:first-child { border-top: 0; padding-top: 0; }
+.bs-note-item dt {
+  font-family: var(--num);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mu);
+  margin-bottom: 4px;
+}
+.bs-note-item dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.bs-feature-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.bs-feature-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 860px) {
+  .field-grid.g2, .field-grid.g3, .bs-lead-grid, .bs-feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .bs-lead-side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line2); padding-top: 22px; }
+}
+
+
+/* The 2026-11 "newsprint" light layer for guide/shop/about/tickets/credits was removed on 2026-12-10;
+   every page now takes its night palette from art-direction.css. */

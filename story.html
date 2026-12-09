@@ -2,6 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>馬場故事｜馬照跑</title>
 <meta name="description" content="香港賽馬六個階段、跑馬地同沙田兩個馬場、五項主要賽事。">
@@ -9,10 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/chapters.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="story">
 <main id="main">
-  <header class="min-hero">
+  <header class="min-hero chapter-masthead">
     <div>
       <p class="kicker" style="margin-bottom:8px"><span class="saddle">識</span>Track Stories</p>
       <h1>馬場故事</h1>
@@ -25,7 +29,7 @@
     <div class="era-bg" id="eraBg"></div>
     <div class="era-watermark" id="eraWatermark" aria-hidden="true">1846</div>
     <div class="era-hud">
-      <div class="era-note-drawer" id="eraNote" hidden></div>
+      <div class="era-note-drawer" id="eraNote" aria-live="polite" hidden></div>
       <div class="era-title-row">
         <div>
           <span class="era-yr" id="eraYr">01 / 06 · 1846</span>
@@ -65,9 +69,21 @@
 </main>
 <script src="assets/data.js"></script>
 <script src="assets/common.js"></script>
-<script src="assets/pages/story.js"></script>
+
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script src="assets/pages/story.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>

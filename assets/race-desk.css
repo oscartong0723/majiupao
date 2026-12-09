@@ -1,0 +1,403 @@
+/* A race programme beside the live track. The pick view has one page scroll,
+   with the action strip kept in reach on compact displays. */
+body[data-page="play"] {
+  --game-ink:#0a0d11;
+  --game-paper:#f5f1e7;
+  --game-gold:#f3cb53;
+  --nav-height:65px;
+  --game-line:rgba(245,241,231,.19);
+  --sheet-line:#15192035;
+  --race-controls-height:68px;
+}
+body[data-page="play"].embed { --nav-height:0px; }
+body[data-page="play"] .site-header>.wrap { height:calc(var(--nav-height) - 1px); max-width:none; padding-inline:clamp(20px,2.25vw,48px); }
+body[data-page="play"] .reading-progress { display:none; }
+body[data-page="play"] .bc-stage.bc-clean {
+  display:grid; height:calc(100dvh - var(--nav-height)); min-height:0; max-height:none; background:var(--game-ink);
+  color:var(--game-paper); border:0; grid-template: minmax(0,1fr) / minmax(0,1fr); isolation:isolate;
+}
+body[data-page="play"] #bcStage[data-act="pick"] {
+  height:auto; min-height:calc(100svh - var(--nav-height)); overflow:visible;
+  grid-template: "bar bar" auto "view sheet" minmax(320px,1fr) "brief sheet" auto / minmax(0,1fr) clamp(420px,38vw,700px);
+}
+#bcStage :is(.lesson-bar,.race-sheet,.race-brief,.race-venues,.distance-tag)[hidden],
+#bcStage:not([data-act="pick"]) :is(.lesson-bar,.race-sheet,.race-brief,.race-venues,.distance-tag),
+#bcStage [hidden] { display:none!important; }
+#bcStage button, #howTo button { cursor:pointer; font-family:inherit; }
+#bcStage button:disabled { cursor:not-allowed; }
+#bcStage :where(.lesson-bar,.race-brief,.race-sheet,.race-venues) button, #howTo button { appearance:none; border:0; padding:0; color:inherit; background:none; border-radius:0; }
+#bcStage .lesson-bar { grid-area:bar; display:flex; align-items:stretch; justify-content:space-between; gap:12px; min-height:60px; padding-inline:clamp(20px,2.25vw,48px); background:#101318; border-bottom:1px solid var(--game-line); }
+.lesson-course,.desk-tools,.desk-balance,#lessonTabs,#bcStage .lesson-bar button { display:flex; align-items:center; }
+.lesson-course { gap:clamp(16px,2.2vw,48px); min-width:0; }
+.course-label { font-size:17px; font-weight:800; white-space:nowrap; }
+#lessonTabs { align-self:stretch; gap:clamp(14px,2.2vw,42px); align-items:stretch; }
+#bcStage #lessonTabs button { position:relative; font-size:15px; line-height:1.2; gap:7px; color:#b6bac1; font-weight:600; transition:color .18s; }
+#bcStage #lessonTabs button::after { content:""; position:absolute; inset:auto 0 -1px; height:3px; background:var(--game-gold); transform:scaleX(0); transition:transform .25s var(--art-ease); }
+#bcStage #lessonTabs button[aria-pressed="true"]::after { transform:scaleX(1); }
+#bcStage #lessonTabs button:is(:hover:enabled,[aria-pressed="true"]) { color:var(--game-paper); }
+#bcStage #lessonTabs button[aria-pressed="true"] .course-index { color:var(--game-gold); }
+#bcStage #lessonTabs button:disabled { color:#888e98; }
+.course-index { font:500 13px/1 var(--num); color:#9097a0; }
+.course-lock { width:14px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; }
+.lesson-picker { display:none; position:relative; align-items:center; min-width:0; }
+.lesson-picker select { appearance:none; padding:0 24px 0 0; background:none; border:0; color:var(--game-gold); font-weight:700; min-height:44px; max-width:100%; }
+.lesson-picker option { background:var(--game-ink); color:var(--game-paper); }
+.lesson-picker option:disabled { color:#939393; }
+.lesson-picker svg { position:absolute; width:13px; right:1px; pointer-events:none; fill:none; stroke:var(--game-gold); stroke-width:2; }
+.desk-tools { gap:clamp(14px,2vw,32px); white-space:nowrap; }
+.desk-balance { gap:9px; color:#c6c8c9; font-size:13px; }
+.desk-balance svg { flex:none; width:20px; height:20px; fill:none; stroke:var(--game-gold); stroke-width:1.7; }
+.desk-balance strong { font:700 20px/1 var(--num); color:var(--game-paper); font-variant-numeric:tabular-nums; }
+#bcStage #ruleToggle { gap:8px; min-height:44px; font-size:14px; }
+#ruleToggle span { display:grid; place-items:center; width:20px; height:20px; border:1px solid currentColor; border-radius:50%; font:600 13px/1 var(--num); }
+#bcStage #ruleToggle:hover { color:var(--game-gold); }
+
+/* Camera and location controls. */
+body[data-page="play"] #bcStage .bc-viewport-area { position:relative; grid-area:1 / 1; min-width:0; min-height:0; height:auto; overflow:hidden; background:#0b1615; }
+body[data-page="play"] #bcStage[data-act="pick"] .bc-viewport-area { grid-area:view; }
+#bcStage[data-act="pick"] .bc-viewport-area::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:2; background:linear-gradient(to bottom,#03100f8c,transparent 25%,transparent 85%,#0a0d1138); }
+.race-venues,.distance-tag { position:absolute; z-index:3; top:clamp(16px,2vw,32px); }
+.race-venues { left:clamp(20px,2.25vw,48px); display:flex; align-items:stretch; background:#0a0d11e8; color:#dbdedb; border:1px solid #ffffff4d; }
+#bcStage .race-venues button { display:flex; align-items:center; gap:8px; padding:0 17px; min-height:43px; font-size:14px; font-weight:600; line-height:1.3; transition:color .2s,background .2s; }
+#bcStage .race-venues button[aria-pressed="true"] { background:var(--game-paper); color:var(--game-ink); }
+#bcStage .race-venues button[aria-pressed="false"]:hover { color:var(--game-gold); }
+.race-venues svg { width:18px; height:18px; flex:none; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; }
+.distance-tag { right:clamp(20px,2.25vw,48px); font:700 15px/1 var(--num); letter-spacing:.07em; color:#fff; padding:15px 0; text-shadow:0 1px 4px #0a0d11,0 1px 10px #0a0d11; }
+#bcStage .bc-race-ctrls { position:absolute; z-index:6; inset:auto 0 0; display:flex; align-items:center; gap:10px; height:var(--race-controls-height); padding:10px 20px; border-top:1px solid var(--game-line); background:var(--game-ink); }
+#bcStage[data-act="race"] #stageBody { bottom:var(--race-controls-height); }
+.race-ticket { min-width:0; margin-right:auto; }
+.race-ticket>div { display:flex; align-items:center; gap:12px; font-size:14px; }
+#racePicks { color:var(--game-gold); font:700 16px/1.2 var(--num); white-space:nowrap; }
+.race-ticket small { display:block; margin-top:3px; color:#abb1b9; font-size:11px; }
+.race-ticket small b { color:var(--game-paper); font:500 12px/1 var(--num); }
+body[data-page="play"]:has(#bcStage:not([data-act="pick"])) .site-footer { display:none; }
+body[data-page="play"]:has(#bcStage:not([data-act="pick"])) { overflow:hidden; }
+#bcStage:not([data-act="race"]) .bc-race-ctrls { display:none; }
+#bcStage .bc-race-btn { display:grid; place-items:center; min-height:46px; min-width:46px; padding:0; border-radius:0; border:1px solid #ffffff78; background:#08090ceb; color:var(--game-paper); font:700 15px/1 var(--num); }
+#bcStage .bc-race-btn:hover { color:var(--game-gold); border-color:currentColor; }
+#bcStage .bc-race-btn svg { width:18px; height:18px; fill:currentColor; }
+#bcStage #skipBtn { display:flex; gap:6px; width:auto; padding-inline:14px; font-size:14px; }
+#bcStage #speedBtn[aria-pressed="true"] { background:var(--game-gold); color:var(--game-ink); box-shadow:none; }
+#bcStage:where([data-act="race"],[data-act="result"]) .bc-viewport-area { width:100%; }
+.race-brief { grid-area:brief; display:flex; align-items:center; gap:18px clamp(20px,2.45vw,46px); flex-wrap:wrap; padding:clamp(20px,3.2vh,42px) clamp(20px,2.25vw,48px); border-top:1px solid var(--game-line); background:#0d1014; }
+.brief-title { display:flex; align-items:baseline; gap:18px; }
+#lessonNumber { font:italic 700 clamp(32px,3.6vw,58px)/1 var(--num); color:var(--game-gold); letter-spacing:-.06em; }
+#bcStage #lessonTitle { margin:0; font:900 clamp(36px,3.6vw,64px)/1.14 var(--body); letter-spacing:-.055em; color:var(--game-paper); }
+.brief-details { border-left:1px solid var(--game-line); padding-left:clamp(20px,2.45vw,46px); flex:1 1 212px; min-width:0; }
+.brief-details p { margin:0; }
+#pickHint { font-weight:600; font-size:clamp(16px,1.32vw,23px); line-height:1.55; }
+.brief-details .return-line { display:flex; gap:8px; align-items:center; flex-wrap:wrap; color:#abb1b9; font-size:13px; line-height:1.4; margin-top:7px; }
+.return-line b { font:700 16px/1 var(--num); color:var(--game-paper); }
+.return-line span:last-child { border-left:1px solid var(--game-line); padding-left:12px; margin-left:4px; }
+.race-modes,.race-order { display:flex; flex-wrap:wrap; gap:6px; }
+.race-modes { flex:1 1 100%; }
+#bcStage .race-modes button { font-size:14px; line-height:1.25; border:1px solid var(--game-line); min-height:40px; padding:6px 13px; }
+#bcStage .race-modes button[aria-pressed="true"] { color:var(--game-ink); background:var(--game-gold); }
+.race-modes>button+.race-order { padding-left:10px; border-left:1px solid var(--game-line); }
+
+/* Racecard. The silks identify runners; only the chosen row gets a highlight. */
+.race-sheet { grid-area:sheet; min-width:0; background:var(--game-paper); color:#13171c; display:flex; flex-direction:column; --sheet-pad:clamp(18px,2vw,36px); }
+.sheet-heading,.pick-count,.launch-row,.selection-line,.stake-block,#stake,#bcStage .launch-button { display:flex; align-items:center; }
+.sheet-heading { justify-content:space-between; gap:12px; padding:clamp(14px,2.4vh,32px) var(--sheet-pad); }
+#bcStage #sheetTitle { font-size:clamp(25px,2.15vw,36px); font-weight:900; letter-spacing:-.05em; line-height:1.25; margin:0; }
+.pick-count { color:#454a50; font-size:14px; gap:9px; white-space:nowrap; }
+.pick-count b { color:#10151b; font:700 18px/1 var(--num); }
+#bcStage #clearPicks { min-height:36px; padding:0 10px; text-decoration:underline; text-underline-offset:4px; }
+.runners-list { display:grid; flex:1; grid-template-rows:repeat(8,minmax(48px,1fr)); border-top:2px solid var(--game-ink); }
+#bcStage .race-sheet .runner-row {
+  width:100%; min-width:0; display:grid; grid-template-columns:32px 42px minmax(0,1fr) auto 24px;
+  align-items:center; gap:clamp(8px,1vw,18px); text-align:left; padding:3px var(--sheet-pad);
+  border-bottom:1px solid var(--sheet-line); transition:background-color .18s;
+}
+.runner-row .bc-silk-svg { width:40px; height:44px; filter:none; justify-self:center; }
+.runner-row strong { font-size:clamp(16px,1.34vw,23px); line-height:1.25; font-weight:800; overflow-wrap:anywhere; letter-spacing:-.015em; }
+.silk-no { color:#454a50; font:500 17px/1 var(--num); letter-spacing:.02em; }
+.runner-style { display:flex; flex-direction:column; gap:1px; font-size:12px; line-height:1.35; color:#52575c; }
+.runner-style b { font-weight:600; color:#222930; font-size:14px; }
+.pick-mark { width:22px; height:22px; border:1.5px solid #868788; border-radius:50%; display:grid; place-items:center; font:700 14px/1 var(--num); }
+@media (hover:hover) { #bcStage .race-sheet .runner-row:hover { background:#e5e1d6; } }
+#bcStage .race-sheet .runner-row[aria-pressed="true"] { background:#f7d56b; }
+.runner-row[aria-pressed="true"] .pick-mark { background:var(--game-ink); color:var(--game-paper); border-color:var(--game-ink); }
+#bcStage .race-sheet .runner-row:focus-visible { outline:3px solid #244193; outline-offset:-3px; box-shadow:none; }
+#bcStage .race-actions { position:sticky; bottom:0; z-index:4; color:var(--game-paper); background:#10141c; padding-bottom:env(safe-area-inset-bottom); }
+.selection-line { padding:10px var(--sheet-pad); min-height:44px; gap:10px; color:#dce8ff; background:#111e42; border-left:3px solid #a9c3ff; font-size:14px; line-height:1.45; font-weight:500; }
+#selectedSummary { display:flex; align-items:center; gap:5px; font:700 16px/1 var(--num); color:#fff; white-space:nowrap; }
+#selectedSummary b { min-width:25px; padding:4px 3px; text-align:center; background:#f5f1e71a; border-bottom:2px solid var(--game-gold); font:inherit; }
+#selectedSummary i { font:400 12px/1 var(--num); color:#a9c3ff; }
+#selectedSummary:empty { display:none; }
+#bcStage #topUp { margin-left:auto; text-decoration:underline; text-underline-offset:4px; flex-shrink:0; }
+.launch-row { padding:clamp(14px,2.2vh,28px) var(--sheet-pad); gap:clamp(14px,1.8vw,34px); justify-content:space-between; }
+.stake-block { flex-direction:column; align-items:stretch; gap:7px; }
+#stakeLabel { color:#c2c6ce; font-size:13px; line-height:1.1; }
+#stake { gap:0; }
+#bcStage #stake button { border:1px solid #ffffff52; padding:0 12px; min-width:48px; min-height:42px; margin-left:-1px; font:500 16px/1 var(--num); }
+#bcStage #stake button[aria-pressed="true"] { color:var(--game-ink); background:var(--game-paper); }
+#bcStage #stake button:disabled { opacity:.4; }
+#bcStage .launch-button { flex:1; justify-content:space-between; gap:10px; color:var(--game-ink); background:var(--game-gold); min-height:63px; padding:10px 20px; line-height:1.2; font-size:clamp(17px,1.45vw,23px); font-weight:800; transition:background-color .18s; }
+#bcStage .launch-button:disabled { color:#bec3ca; background:#313842; }
+#bcStage .launch-button:enabled:hover { background:#ffdf80; }
+.launch-button svg { width:25px; flex:none; stroke:currentColor; stroke-width:2; fill:none; transition:transform .2s; }
+.launch-button:hover:enabled svg { transform:translateX(4px); }
+#bcStage .launch-button:enabled:active,#bcStage .runner-row:active { filter:brightness(.93); }
+
+/* First visit: keep the lesson attached to the actual controls. */
+.coach-spotlight { position:fixed; z-index:9; pointer-events:none; border:2px solid var(--game-gold); box-shadow:0 0 0 200vmax #03060bbd; }
+#bcStage .race-actions[data-step] { z-index:10; }
+#bcStage:has(.race-actions[data-step]) .race-sheet { isolation:initial; }
+#bcStage:has(.race-actions[data-step]) #ruleToggle { position:relative; z-index:10; }
+.race-actions[data-step] .selection-line {
+  position:relative; display:grid; grid-template-columns:auto 1fr auto;
+  gap:0 12px; padding:3px var(--sheet-pad) 12px; border:0;
+  background:#152952; color:#fff; font-size:16px; line-height:1.45;
+}
+.race-actions[data-step] .selection-line::before { content:""; position:absolute; top:0; left:0; height:2px; width:33.333%; background:var(--game-gold); transition:width .22s ease; }
+.race-actions[data-step="2"] .selection-line::before { width:66.666%; }
+.race-actions[data-step="3"] .selection-line::before { width:100%; }
+.race-actions[data-notice="full"] .selection-line { box-shadow:inset 0 0 0 2px var(--game-gold); }
+#coachHeading { display:flex; align-items:center; gap:10px; color:var(--game-gold); font-size:14px; font-weight:700; }
+#coachProgress { font:700 15px/1 var(--num); white-space:nowrap; }
+#bcStage #skipCoach { grid-column:3; min-height:38px; color:#d5def2; font-size:13px; text-decoration:underline; text-underline-offset:4px; }
+#bcStage #skipCoach:hover { color:#fff; }
+.race-actions[data-step] #selectedSummary { justify-self:start; padding-left:12px; border-left:1px solid #ffffff4d; }
+.race-actions[data-step] #stepCue { grid-column:1 / -1; }
+.race-actions[data-step]:has(#topUp:not([hidden])) #stepCue { grid-column:1 / 3; }
+.race-actions[data-step] .selection-line::after {
+  content:""; position:absolute; pointer-events:none; border:8px solid transparent;
+  left:calc(var(--sheet-pad) + 65px); top:100%; border-top-color:#152952;
+}
+.race-actions[data-step="1"] .selection-line::after {
+  top:auto; bottom:100%; left:calc(50% - 8px); border-color:transparent transparent #152952;
+}
+.race-actions[data-step="3"] .selection-line::after { left:73%; }
+.race-actions[data-step="2"] #stake, .race-actions[data-step="3"] #startBtn {
+  outline:2px solid var(--game-gold); outline-offset:3px;
+}
+#bcStage:has(.race-actions[data-step]) .runner-row { scroll-margin-bottom:205px; }
+@media (max-width:700px), (max-width:980px) and (max-height:540px) {
+  .race-actions[data-step] .selection-line { font-size:14px; padding-block:0 10px; gap:0 8px; }
+  #coachHeading { font-size:13px; gap:6px; }
+  #coachProgress { font-size:14px; }
+  .race-actions[data-step] #selectedSummary { font-size:13px; padding-left:8px; }
+  #bcStage #skipCoach { min-height:36px; }
+}
+
+#howTo { position:fixed; max-width:min(510px,calc(100vw - 28px)); max-height:90dvh; margin:auto; background:var(--game-paper); color:var(--game-ink); border:0; padding:26px; overscroll-behavior:contain; }
+#howTo::backdrop { background:rgba(4,7,12,.76); }
+body:has(#howTo[open]) { overflow:hidden; }
+.help-head,.help-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.help-head h2 { font-size:28px; line-height:1.3; margin:0; }
+#howTo #helpClose { font:400 30px/1 var(--num); min-width:44px; min-height:44px; }
+#howTo #guide { font-size:18px; font-weight:700; padding-block:14px; margin:12px 0; border-block:1px solid var(--sheet-line); }
+#howTo #replayCoach { display:flex; width:100%; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; min-height:46px; background:var(--game-gold); font-size:16px; font-weight:700; }
+#howTo #replayCoach::after { content:"→"; font:700 21px/1 var(--num); }
+#howTo ol { padding-left:24px; font-size:16px; }
+#howTo li { padding:4px; }
+#howTo li::marker { font:700 16px var(--num); }
+.help-note { font-size:14px; color:#495057; }
+#howTo .help-actions button { padding:10px 16px; min-height:46px; border:1px solid var(--sheet-line); font-size:15px; font-weight:700; }
+#howTo #helpDone { background:var(--game-ink); color:var(--game-paper); }
+
+@media (min-width:981px) and (max-height:800px) {
+ #bcStage .lesson-bar { min-height:52px; }
+ .sheet-heading { padding-block:10px; }
+ .runners-list { grid-template-rows:repeat(8,minmax(43px,1fr)); }
+ .runner-row .bc-silk-svg { height:36px; }
+ .launch-row { padding-block:12px; }
+ .selection-line { min-height:38px; padding-block:7px; }
+ .race-brief { padding-block:16px; }
+ .brief-title { gap:12px; }
+ #bcStage #lessonTitle { font-size:40px; }
+}
+@media (max-width:1140px) {
+ #lessonTabs { gap:15px; }
+ .lesson-course { gap:16px; }
+ .desk-balance span { display:none; }
+ .runner-style span { display:none; }
+ #bcStage #lessonTabs button { font-size:14px; }
+ .race-sheet { --sheet-pad:18px; }
+ .brief-title { gap:10px; }
+}
+@media (max-width:980px) {
+ body[data-page="play"] { --nav-height:59px; }
+ body[data-page="play"] #bcStage[data-act="pick"] {
+   grid-template:"bar" auto "view" clamp(185px,30svh,350px) "brief" auto "sheet" 1fr / minmax(0,1fr);
+ }
+ #bcStage .lesson-bar { padding-inline:18px; min-height:52px; }
+ #lessonTabs { gap:13px; }
+ .lesson-course { gap:14px; }
+ #bcStage #lessonTabs button { font-size:13px; gap:4px; }
+ .course-label { font-size:15px; }
+ .race-venues { left:16px; top:12px; }
+ .distance-tag { right:16px; top:12px; }
+ .race-sheet { --sheet-pad:20px; }
+ .race-brief { padding:13px 20px; gap:10px 20px; }
+ #bcStage #lessonTitle { font-size:30px; }
+ #lessonNumber { font-size:27px; }
+ .brief-details { padding-left:18px; }
+ #pickHint { font-size:16px; }
+ .brief-details .return-line { margin-top:2px; }
+ .sheet-heading { padding:8px var(--sheet-pad); min-height:54px; }
+ #bcStage #sheetTitle { font-size:23px; }
+ .runners-list { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(52px,1fr)); }
+ #bcStage .race-sheet .runner-row:nth-child(odd) { border-right:1px solid var(--sheet-line); }
+ #bcStage .race-sheet .runner-row { grid-template-columns:26px 38px minmax(0,1fr) auto 21px; }
+ .runner-row strong { font-size:17px; }
+ .runner-style b { font-size:14px; }
+ .selection-line { padding-block:7px; min-height:38px; }
+ .launch-row { padding-block:10px; }
+ .stake-block { flex-direction:row; align-items:center; gap:13px; }
+ #bcStage #stake button { min-height:44px; }
+ #bcStage .launch-button { flex:0 1 42%; min-height:52px; }
+ .desk-tools { gap:14px; }
+}
+@media (max-width:860px) {
+ body[data-page="play"] .site-header .nav { top:58px; max-height:calc(100dvh - 58px); }
+ #lessonTabs { display:none; }
+ .lesson-picker { display:flex; }
+ .lesson-course { max-width:56%; flex:0 1 auto; }
+ .desk-tools { flex:none; }
+ .lesson-course .course-label { padding-right:14px; border-right:1px solid var(--game-line); }
+ .lesson-picker select { font-size:16px; }
+}
+@media (max-width:700px), (max-width:980px) and (max-height:540px) {
+ body[data-page="play"] { --nav-height:55px; }
+ body[data-page="play"] .site-header>.wrap { padding-inline:14px; }
+ body[data-page="play"] .site-header .nav { top:54px; max-height:calc(100dvh - 54px); }
+ body[data-page="play"] #bcStage[data-act="pick"] { grid-template-rows:auto clamp(150px,26svh,255px) auto 1fr; }
+ #bcStage .lesson-bar { min-height:49px; padding-inline:14px; }
+ .lesson-course { gap:10px; }
+ .lesson-course .course-label { padding-right:10px; font-size:14px; }
+ .desk-balance { gap:6px; }
+ .desk-balance svg { width:17px; height:17px; }
+ .desk-balance strong { font-size:16px; }
+ #bcStage #ruleToggle { gap:5px; font-size:13px; }
+ #ruleToggle span { height:17px; width:17px; font-size:12px; }
+ #bcStage[data-act="pick"] #stageBody { top:40px; }
+ #bcStage[data-act="pick"] .bc-viewport-area::after { display:none; }
+ body[data-page="play"] #bcStage[data-act="pick"] .bc-viewport-area { background:#161c21; }
+ .race-venues { top:0; left:0; border:none; background:none; }
+ #bcStage .race-venues button { padding-inline:13px; font-size:12px; min-height:40px; gap:5px; }
+ #bcStage .bc-race-ctrls { inset:auto 0 0; padding:9px 12px; gap:8px; }
+ .race-ticket>div { gap:7px; font-size:12px; }
+ #racePicks { font-size:14px; }
+ .race-venues svg { width:14px; height:14px; }
+ .distance-tag { top:0; right:12px; padding-block:14px; font-size:12px; }
+ .race-brief { padding:10px 14px; gap:8px 12px; }
+ .brief-title { gap:6px; }
+ #lessonNumber { font-size:20px; }
+ #bcStage #lessonTitle { font-size:23px; }
+ .brief-details { padding-left:12px; flex-basis:170px; }
+ #pickHint { font-size:14px; line-height:1.4; }
+ .brief-details .return-line { font-size:11px; gap:5px; }
+ .return-line b { font-size:13px; }
+ .return-line span:last-child { padding-left:6px; margin:0; }
+ #bcStage .race-modes button { font-size:13px; padding:5px 10px; min-height:36px; }
+ .race-sheet { --sheet-pad:14px; }
+ .sheet-heading { min-height:47px; padding-block:5px; }
+ #bcStage #sheetTitle { font-size:20px; }
+ .pick-count { font-size:13px; gap:6px; }
+ .pick-count b { font-size:16px; }
+ #bcStage .race-sheet .runner-row { grid-template-columns:19px 28px minmax(0,1fr) 18px; grid-template-rows:1fr 1fr; column-gap:6px; row-gap:0; padding:5px 10px; }
+ .runner-row :is(.silk-no,.bc-silk-svg,.pick-mark) { grid-row:1 / 3; }
+ .runner-row .bc-silk-svg { height:36px; width:30px; }
+ .silk-no { font-size:13px; }
+ .runner-row strong { grid-area:1 / 3; font-size:15px; align-self:end; }
+ .runner-style { grid-area:2 / 3; align-self:start; padding-top:2px; }
+ .runner-style b { font-weight:500; font-size:12px; color:#52575c; }
+ .pick-mark { grid-column:4; width:18px; height:18px; font-size:12px; }
+ .selection-line { gap:8px; font-size:13px; min-height:38px; padding:7px 12px; }
+ #selectedSummary { font-size:14px; }
+ .launch-row { gap:14px; }
+ .stake-block { flex-direction:column; align-items:stretch; gap:5px; }
+ #stakeLabel { font-size:12px; }
+ #bcStage #stake button { font-size:15px; min-height:44px; padding-inline:9px; min-width:44px; }
+ #bcStage .launch-button { flex:1; min-height:58px; padding:10px 15px; font-size:17px; }
+ .launch-button svg { width:21px; }
+ #howTo { padding:20px; }
+ #bcStage #skipBtn { font-size:12px; padding:8px; gap:2px; }
+}
+@media (max-width:360px) {
+ #bcStage .lesson-bar { gap:7px; padding-inline:10px; }
+ .desk-tools { gap:9px; }
+ #bcStage .race-sheet .runner-row { padding-inline:6px; column-gap:4px; grid-template-columns:17px 26px minmax(0,1fr) 17px; }
+ .runner-row strong { font-size:14px; }
+ .race-sheet { --sheet-pad:10px; }
+ .launch-row { gap:10px; }
+ #bcStage .launch-button { padding-inline:10px; font-size:15px; gap:5px; }
+ .distance-tag { font-size:11px; }
+}
+@media (max-width:400px) {
+ /* The racecard already carries the ordered marks; keep the guide header readable. */
+ .race-actions[data-step] #selectedSummary { display:none; }
+ #coachHeading, #bcStage #skipCoach { white-space:nowrap; }
+}
+@media (max-width:980px) and (max-height:740px) {
+ body[data-page="play"] #bcStage[data-act="pick"] { grid-template-rows:auto clamp(145px,22svh,170px) auto 1fr; }
+ body[data-page="play"] #bcStage[data-act="pick"]:has(#modeToggle:not([hidden])) { grid-template-rows:auto 176px auto 1fr; }
+ .runners-list { grid-template-rows:repeat(4,minmax(46px,1fr)); }
+ .race-brief { padding-block:7px; }
+ #bcStage .race-venues button { padding-inline:10px; }
+ .race-venues svg { display:none; }
+ .distance-tag { top:0; }
+ .sheet-heading { padding-block:3px; min-height:40px; }
+}
+@media (max-width:700px) and (max-height:680px), (max-width:980px) and (max-height:540px) {
+  #bcStage:has(.race-actions[data-step]) .race-brief { padding-block:4px; }
+  .race-sheet:has(.race-actions[data-step]) .sheet-heading { min-height:36px; padding-block:0; }
+  .race-sheet:has(.race-actions[data-step]) .runners-list { grid-template-rows:repeat(4,minmax(44px,1fr)); }
+  #bcStage .race-sheet:has(.race-actions[data-step]) .runner-row { padding-block:2px; }
+  .race-actions[data-step] .launch-row { padding-block:6px; }
+  .race-actions[data-step] .selection-line { padding-bottom:6px; }
+  #bcStage #skipCoach { min-height:32px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .runner-row[aria-pressed="true"] .pick-mark { animation:stamp-pick .22s var(--art-ease); }
+ @keyframes stamp-pick { from { transform:scale(.6); } }
+}
+
+/* Long translated labels reflow without squeezing the course picker. */
+@media(max-width:700px), (max-width:980px) and (max-height:540px) {
+ :root:is([data-lang="es"],[data-lang="en"],[data-lang="ko"],[data-lang="ja"]) .lesson-course .course-label { display:none; }
+ :root:is([data-lang="es"],[data-lang="en"],[data-lang="ko"],[data-lang="ja"]) #bcStage .race-sheet .runner-row { grid-template-rows:auto auto; padding-inline:7px; column-gap:4px; }
+ :root:is([data-lang="es"],[data-lang="en"],[data-lang="ko"],[data-lang="ja"]) .runner-row strong { font-size:13px; }
+ :root:is([data-lang="es"],[data-lang="en"]) #bcStage .launch-button { font-size:14px; padding:9px 12px; }
+ :root:is([data-lang="es"],[data-lang="en"]) #bcStage .race-venues button { padding-inline:9px; }
+ :root:is([data-lang="es"],[data-lang="en"]) .brief-details { flex-basis:145px; }
+ #bcStage .runner-row { scroll-margin-bottom:135px; }
+}
+@media(max-width:370px) {
+ .race-venues svg { display:none; }
+ .lesson-picker select { font-size:14px; }
+ .lesson-course { min-width:0; }
+ :root:is([data-lang="es"],[data-lang="en"]) #bcStage #sheetTitle { font-size:17px; }
+ :root:is([data-lang="es"],[data-lang="en"]) #bcStage .race-sheet .runner-row { grid-template-columns:17px 22px minmax(0,1fr) 16px; padding-inline:5px; }
+}
+@media (max-height:540px) {
+ body[data-page="play"] { --race-controls-height:58px; }
+ #bcStage .bc-race-ctrls { inset:auto 0 0; padding:6px 12px; }
+}
+/* Put the guide next to the track on landscape phones. */
+@media (min-width:640px) and (max-width:980px) and (max-height:540px) {
+  body[data-page="play"] #bcStage[data-act="pick"],
+  body[data-page="play"] #bcStage[data-act="pick"]:has(#modeToggle:not([hidden])) {
+    grid-template:"bar sheet" auto "view sheet" minmax(170px,1fr) "brief sheet" auto / minmax(0,1fr) 52%;
+  }
+  #lessonTabs, .lesson-course .course-label { display:none; }
+  .lesson-picker { display:flex; }
+  #bcStage .lesson-bar { gap:6px; padding-inline:10px; }
+  .lesson-course { min-width:0; }
+  .desk-tools { gap:10px; }
+  #bcStage .race-venues button { padding-inline:8px; }
+  .distance-tag { font-size:11px; right:8px; }
+  #bcStage .race-sheet .runner-row { padding-inline:6px; column-gap:4px; }
+  .race-sheet { --sheet-pad:10px; }
+  .race-actions[data-step] .selection-line { font-size:13px; }
+  #bcStage .launch-button { padding-inline:10px; font-size:15px; gap:5px; min-height:52px; }
+  .race-actions[data-step] .selection-line { padding-bottom:5px; }
+}
+@media (min-width:640px) and (max-width:980px) and (max-height:400px) {
+  .race-sheet:has(.race-actions[data-step]) .sheet-heading, #bcStage #clearPicks { min-height:31px; }
+  .race-sheet:has(.race-actions[data-step]) .runners-list { grid-template-rows:repeat(4,minmax(40px,1fr)); }
+  #bcStage .race-sheet:has(.race-actions[data-step]) .runner-row { padding-block:0; }
+  .race-actions[data-step] .selection-line { padding-bottom:4px; }
+}

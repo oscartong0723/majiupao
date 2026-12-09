@@ -2,6 +2,7 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
+<script>(function(d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion-pending');setTimeout(function(){if(!d.classList.contains('motion-ready'))d.classList.remove('motion-pending')},2500)})(document.documentElement)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>概念商店｜馬照跑</title>
 <meta name="description" content="馬照跑香港跑馬文化概念商店：訂製專屬綵衣 T 恤、帆布袋、冷知識明信片與琺瑯襟章。課堂專題概念商品，唔設真實收費。">
@@ -9,6 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/art-direction.css">
+<link rel="stylesheet" href="assets/utility-polish.css">
+<link rel="stylesheet" href="assets/localization.css">
 </head>
 <body data-page="shop">
 <main id="main" class="ec-main">
@@ -16,13 +20,13 @@
   <header class="ec-bar">
     <div class="ec-bar-top">
       <div>
-        <p class="kicker" style="margin:0 0 6px"><span class="saddle">買</span>MA JIU PAO · FLAGSHIP STORE</p>
+        <p class="kicker" style="margin:0 0 6px">ISSUE 04 · CONCEPT EDITION</p>
         <h1 class="ec-title">概念商店</h1>
       </div>
       <div class="ec-bar-right">
-        <span class="ec-notice">ⓘ 課堂專題概念店 · 唔設真實收費</span>
+        <span class="ec-notice">專題概念展示 · 不設真實收費</span>
         <button class="ec-bag-btn" type="button" id="cartBtn" aria-label="打開購物袋">
-          <span>🛍 購物袋</span>
+          <span>購物袋</span>
           <strong id="cartCount">0</strong>
         </button>
       </div>
@@ -66,7 +70,7 @@
       </div>
 
       <div class="ec-pdp-actions">
-        <button class="btn" type="button" id="addTee">＋ 加入購物袋 · HK$168</button>
+        <button class="btn" type="button" id="addTee">加入購物袋 · HK$168</button>
         <button class="btn btn-ghost" type="button" id="saveSilks">同步綵衣到遊戲</button>
       </div>
     </div>
@@ -112,7 +116,18 @@
 <script src="assets/common.js"></script>
 <script src="assets/pages/shop.js"></script>
 <script src="assets/i18n-packs.js"></script>
+<script src="assets/home-i18n.js"></script>
+<script src="assets/race-i18n.js"></script>
+<script src="assets/play-coach-i18n.js"></script>
+<script src="assets/race-results-i18n.js"></script>
+<script src="assets/star-archive-i18n.js"></script>
+<script src="assets/star-records-i18n.js"></script>
+<script src="assets/star-i18n.js"></script>
+<script src="assets/content-i18n.js"></script>
+<script src="assets/flows-i18n.js"></script>
+<script src="assets/game-i18n.js"></script>
+<script src="assets/site-copy-i18n.js"></script>
 <script src="assets/i18n.js"></script>
-<script src="assets/motion.js"></script>
+<script type="module" src="assets/experience.js"></script>
 </body>
 </html>
