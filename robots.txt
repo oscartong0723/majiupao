@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /game/
+Disallow: /scripts/
+
+Sitemap: https://majiupao.vercel.app/sitemap.xml

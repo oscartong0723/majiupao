@@ -1,0 +1,17 @@
+{
+  "name": "馬照跑｜香港跑馬文化互動網站",
+  "short_name": "馬照跑",
+  "description": "探索香港跑馬文化：沙田與快活谷實地採風、60 秒零真錢教學賽、24 顆名駒星空血統與雙場地入場指南。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "lang": "zh-Hant-HK",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

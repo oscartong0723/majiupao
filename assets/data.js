@@ -14,7 +14,7 @@ window.MJP = {
     // 沙田沙圈與看台實錄混音（ST_VID_01、03、05、06、07、10、11）
     ambience: 'media/shatin/racecourse-ambience.mp3',
     // 網站正式網址（分享連結、入場卡用）
-    siteUrl: ''
+    siteUrl: 'https://majiupao.vercel.app'
   },
 
   groups: [
