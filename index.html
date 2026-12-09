@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>馬照跑｜香港跑馬文化互動網站</title>
+<meta name="description" content="由維港夜空俯衝入快活谷：玩一場六十秒像素賽馬，讀懂香港跑馬文化，再帶住自己嘅入場卡行入馬場。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="home">
+<main id="main">
+  <!-- 四幕電影俯衝滾動：高空鳥瞰 → 快活谷實景與事實 → 賽事拆解 → 衝線行動 -->
+  <section class="cine-scroll" id="cineScroll" aria-label="四幕實景敘事滾動">
+    <div class="cine-sticky">
+      <div class="cine-progress" aria-hidden="true"><i id="cineProg"></i></div>
+      <a class="cine-skip" href="play.html">直接落場 →</a>
+
+      <div class="cine-layers" id="cineLayers" aria-hidden="true"></div>
+
+      <div class="cine-acts">
+        <!-- Act 1: 奔騰名駒焦點・一眼睇明網站主題與文化功能 -->
+        <div class="cine-act active" data-act="0">
+          <p class="kicker"><span class="saddle">01</span>HONG KONG HORSE RACING CULTURE</p>
+          <h1>馬照跑<span>.</span></h1>
+          <p class="cine-lead">香港跑馬文化互動網站——探索五十年名駒血統與故事、體驗零真錢 60 秒教學賽、走入快活谷百年夜色。</p>
+          <div class="cine-ctas" style="margin-top:20px;pointer-events:auto">
+            <a class="btn" href="stars.html">探索 24 顆名駒星空 →</a>
+            <a class="btn btn-ghost" href="play.html">落場體驗教學賽 →</a>
+          </div>
+          <span class="cine-scroll-cue" style="margin-top:18px">↓ 向下捲動展開四幕故事</span>
+        </div>
+
+        <!-- Act 2: 快活谷夜馬草地＋三個驚喜事實 -->
+        <div class="cine-act" data-act="1">
+          <p class="kicker"><span class="saddle">02</span>WHY HAPPY VALLEY</p>
+          <h2>唔只係賭局，<br>係香港最地道嘅夜生活。</h2>
+          <div class="cine-metrics">
+            <div class="cine-metric"><b>171.7 萬</b><span>2024/25 全季馬場入場人次</span></div>
+            <div class="cine-metric"><b>HK$10</b><span>公眾席入場費（年滿 18 歲）</span></div>
+            <div class="cine-metric"><b>1846</b><span>跑馬地百年夜色傳統</span></div>
+          </div>
+        </div>
+
+        <!-- Act 3: 賽事特寫・60 秒睇得明 -->
+        <div class="cine-act" data-act="2">
+          <p class="kicker"><span class="saddle">03</span>LEARN IN 60 SECONDS</p>
+          <h2>唔使識睇馬經，<br>落場玩一局就明。</h2>
+          <p class="cine-lead">用虛擬籌碼跑一場像素賽馬，學識獨贏、位置、連贏，順便睇穿真實抽水率。</p>
+          <div class="cine-pills">
+            <span><b>01</b>五課互動教學賽</span>
+            <span><b>02</b>公開真實抽水回報</span>
+            <span><b>03</b>零風險純虛擬籌碼</span>
+          </div>
+        </div>
+
+        <!-- Act 4: 衝線・即時行動 -->
+        <div class="cine-act" data-act="3">
+          <p class="kicker"><span class="saddle">04</span>SEE YOU AT THE GATES</p>
+          <h2>準備好行入快活谷未？</h2>
+          <div class="cine-final">
+            <div class="cine-ctas">
+              <a class="btn" href="play.html">落場玩 60 秒教學賽 →</a>
+              <a class="btn btn-ghost" href="guide.html">30 秒整你嘅入場卡 →</a>
+            </div>
+            <div class="cine-lb">
+              <h3>Leaderboard · 虛擬籌碼</h3>
+              <ol id="leaderboard"></ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部四幕互動進度軌＋精緻賽馬小標 -->
+      <div class="cine-rail-wrap">
+        <div class="cine-track-line">
+          <div class="cine-track-fill" id="cineFill"></div>
+          <div class="cine-horse-dot" id="cineHorse" aria-hidden="true"></div>
+        </div>
+        <div class="cine-rail" id="cineRail" role="tablist" aria-label="首頁四幕敘事">
+          <button type="button" role="tab" data-goto="0" aria-selected="true"><b>01</b><span>奔騰馬影</span></button>
+          <button type="button" role="tab" data-goto="1" aria-selected="false"><b>02</b><span>快活谷夜色</span></button>
+          <button type="button" role="tab" data-goto="2" aria-selected="false"><b>03</b><span>60 秒睇得明</span></button>
+          <button type="button" role="tab" data-goto="3" aria-selected="false"><b>04</b><span>即刻出發</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四扇全幅手風琴全景畫廊（專責分頁導覽，零重複） -->
+  <section class="pano-section" aria-labelledby="groupsTitle">
+    <div class="pano-head">
+      <h2 id="groupsTitle">玩 · 識 · 去 · 買</h2>
+      <p class="note" style="margin:0">移上或點按畫面展開全站入口</p>
+    </div>
+    <div class="pano-accordion" id="groupCards"></div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/home.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

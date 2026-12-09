@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入場指南：整你嘅入場卡｜馬照跑</title>
+<meta name="description" content="揀賽馬日、同幾多人去、預算，即時生成你嘅快活谷入場卡：幾點到、點去、幾多錢、睇咩。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="guide">
+<main id="main">
+  <header class="min-hero">
+    <div>
+      <p class="kicker" style="margin-bottom:8px"><span class="saddle">去</span>Entry Guide</p>
+      <h1>入場指南</h1>
+    </div>
+    <p class="tagline">即時生成快活谷入場卡 · PNG &amp; 日曆</p>
+  </header>
+
+  <!-- 1. 無邊框即時入場卡工作台 -->
+  <section class="pass-studio" aria-label="入場卡生成器">
+    <form class="pass-controls" id="guideForm" novalidate>
+      <fieldset class="field"><legend>選擇馬場</legend><div class="seg" id="venue"></div></fieldset>
+      <div class="field"><label for="date">賽馬日期</label><input type="date" id="date" required><p class="note" id="dateNote" style="margin:6px 0 0"></p></div>
+      <fieldset class="field"><legend>同幾多人去</legend><div class="seg" id="group"></div></fieldset>
+      <fieldset class="field"><legend>每人預算</legend><div class="seg" id="budget"></div></fieldset>
+      <div class="field"><label for="name">你嘅名（可選）</label><input type="text" id="name" maxlength="12" placeholder="例如：阿晴"></div>
+      <div class="field"><label class="check"><input type="checkbox" id="first" checked> 第一次去馬場</label><label class="check"><input type="checkbox" id="visitor"> 我係旅客（持旅遊證件）</label></div>
+      <button class="btn" type="submit" style="width:100%">更新入場卡</button>
+    </form>
+    <div>
+      <div id="cardOut" aria-live="polite"></div>
+      <div class="entry-actions" id="cardActions" hidden>
+        <button class="btn" type="button" id="dlPng">下載 PNG</button>
+        <button class="btn btn-ghost" type="button" id="dlIcs">加入日曆</button>
+        <button class="btn btn-ghost" type="button" id="saveEntry">儲入馬票簿</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 全螢幕快活谷實景導覽膠卷（取代 4 張網格卡片） -->
+  <section class="reel-stage" id="reelStage" aria-label="快活谷入場四步實景">
+    <div id="reelImgs"></div>
+    <div class="reel-hud">
+      <h3 id="reelTitle">搭電車或港鐵到達</h3>
+      <p id="reelDesc"></p>
+      <div class="reel-steps" id="guideSteps" role="tablist" aria-label="入場步驟"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/guide.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

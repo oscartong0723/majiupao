@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>概念商店｜馬照跑</title>
+<meta name="description" content="馬照跑香港跑馬文化概念商店：訂製專屬綵衣 T 恤、帆布袋、冷知識明信片與琺瑯襟章。課堂專題概念商品，唔設真實收費。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="shop">
+<main id="main" class="ec-main">
+  <!-- 1. 商店頂部橫幅與分類篩選列 -->
+  <header class="ec-bar">
+    <div class="ec-bar-top">
+      <div>
+        <p class="kicker" style="margin:0 0 6px"><span class="saddle">買</span>MA JIU PAO · FLAGSHIP STORE</p>
+        <h1 class="ec-title">概念商店</h1>
+      </div>
+      <div class="ec-bar-right">
+        <span class="ec-notice">ⓘ 課堂專題概念店 · 唔設真實收費</span>
+        <button class="ec-bag-btn" type="button" id="cartBtn" aria-label="打開購物袋">
+          <span>🛍 購物袋</span>
+          <strong id="cartCount">0</strong>
+        </button>
+      </div>
+    </div>
+
+    <div class="ec-filter-row">
+      <div class="ec-cats" id="catTabs" role="tablist" aria-label="商品分類">
+        <button type="button" role="tab" data-cat="all" aria-selected="true">全部商品</button>
+        <button type="button" role="tab" data-cat="apparel" aria-selected="false">服飾袋款</button>
+        <button type="button" role="tab" data-cat="accessories" aria-selected="false">徽章貼紙</button>
+        <button type="button" role="tab" data-cat="print" aria-selected="false">紙品數碼</button>
+      </div>
+      <div class="ec-sort-wrap">
+        <label for="sortSelect">排序</label>
+        <select id="sortSelect" class="ec-sort">
+          <option value="featured">精選推薦</option>
+          <option value="price-asc">價格：低至高</option>
+          <option value="price-desc">價格：高至低</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. 主打商品詳情區（PDP）：自訂專屬綵衣 T 恤 -->
+  <section class="ec-pdp" aria-labelledby="pdpTitle">
+    <div class="ec-pdp-media">
+      <span class="ec-pdp-badge">皇牌訂製 · BESPOKE</span>
+      <div class="ec-pdp-stage" id="tee"></div>
+    </div>
+    <div class="ec-pdp-info">
+      <div class="ec-pdp-meta">服飾系列 · 可同步套用到「落場」賽馬遊戲</div>
+      <h2 id="pdpTitle">自訂馬主綵衣重磅 T 恤</h2>
+      <div class="ec-pdp-price">HK$168 <small>概念定價</small></div>
+      <p class="ec-pdp-desc">自由配搭主色、配色與香港經典綵衣幾何花紋，實時預覽成衣效果，仲可以一鍵將設計套用到你喺「落場」嘅專屬騎師身上。</p>
+
+      <div class="ec-opt-grid">
+        <div class="ec-opt"><label>主色</label><div class="swatches" id="c1"></div></div>
+        <div class="ec-opt"><label>配色</label><div class="swatches" id="c2"></div></div>
+        <div class="ec-opt"><label>花紋</label><div class="seg" id="pattern"></div></div>
+        <div class="ec-opt"><label>尺碼</label><div class="ec-sizes" id="teeSize"></div></div>
+      </div>
+
+      <div class="ec-pdp-actions">
+        <button class="btn" type="button" id="addTee">＋ 加入購物袋 · HK$168</button>
+        <button class="btn btn-ghost" type="button" id="saveSilks">同步綵衣到遊戲</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 正式多欄電商商品貨架（支援分類、排序、收藏心心與即時加購） -->
+  <section class="ec-catalog" aria-labelledby="prodTitle">
+    <div class="ec-catalog-head">
+      <h2 id="prodTitle">全系列概念商品</h2>
+      <span class="note" id="catalogCount">顯示 6 件商品</span>
+    </div>
+    <div class="ec-grid" id="products"></div>
+  </section>
+
+  <!-- 4. 滑出式電商購物袋抽屜（支援數量 +/-、單項小計、總額與模擬結帳） -->
+  <div class="ec-drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="ec-drawer" id="drawer" aria-label="購物袋" aria-hidden="true">
+    <div class="ec-drawer-head">
+      <h2>購物袋 <span id="drawerCount">0</span></h2>
+      <button class="drawer-close" type="button" id="closeCart" aria-label="關閉購物袋">×</button>
+    </div>
+    <ul class="ec-cart-list" id="cartList"></ul>
+    <div class="ec-drawer-foot">
+      <div class="ec-summary-row"><span>商品小計</span><span id="cartSubtotal">HK$0</span></div>
+      <div class="ec-summary-row"><span>概念運費</span><span style="color:var(--grn)">免費</span></div>
+      <div class="ec-summary-total"><span>總計</span><strong id="cartTotal">HK$0</strong></div>
+      <button class="btn" type="button" id="checkout" style="width:100%">前往模擬結帳 →</button>
+      <p class="note" style="margin:8px 0 0;text-align:center;font-size:11.5px">概念商店只作專題展示，不會收取任何費用。</p>
+    </div>
+  </aside>
+
+  <!-- 5. 模擬結帳完成確認單 -->
+  <dialog id="fakeDoor" class="ec-dialog">
+    <p class="kicker" style="margin:0 0 6px"><span class="saddle">✓</span>CONCEPT ORDER RECORDED</p>
+    <h2 style="font-family:var(--display);margin:0 0 10px">多謝你嘅模擬下單！</h2>
+    <p style="margin:0 0 10px">呢啲係 JOUR460 課堂專題嘅概念商品，<strong>不會收取任何費用</strong>，亦無收集付款或送貨地址資料。</p>
+    <div class="ec-receipt" id="orderReceipt"></div>
+    <p class="muted" style="font-size:13px;margin:10px 0 16px">我哋已記低你心儀嘅款式，作為香港跑馬文化周邊設計嘅興趣統計。</p>
+    <form method="dialog"><button class="btn" style="width:100%">繼續逛概念商店</button></form>
+  </dialog>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/shop.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

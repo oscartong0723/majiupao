@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幕後與來源｜馬照跑</title>
+<meta name="description" content="馬照跑網站嘅資料來源、媒體授權同 AI 使用紀錄。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="credits">
+<main id="main">
+  <header class="page-hero wrap">
+    <p class="kicker"><span class="saddle">★</span>Credits &amp; Sources</p>
+    <h1>幕後與來源</h1>
+    <p class="lead">每件媒體嘅來源同授權、資料出處，同埋我哋點樣用 AI。</p>
+  </header>
+  <section class="section wrap" aria-labelledby="mTitle">
+    <h2 id="mTitle">媒體清單</h2>
+    <p class="sub">每完成一件，喺 assets/data.js 嘅 media 更新狀態同授權。</p>
+    <div class="table-wrap"><table class="table"><thead><tr><th>編號</th><th>內容</th><th>類型</th><th>狀態／授權</th></tr></thead><tbody id="media"></tbody></table></div>
+  </section>
+  <section class="section wrap" aria-labelledby="refTitle">
+    <h2 id="refTitle">預覽用網絡參考素材清單（待替換）</h2>
+    <p class="sub">以下素材均屬開放授權（Wikimedia Commons CC／公有領域），存放於 <code>media/preview/</code> 作視覺效果預覽；組員拍好自家素材後，直接喺 <code>assets/data.js</code> 替換路徑即可。</p>
+    <div class="table-wrap"><table class="table"><thead><tr><th>本地路徑</th><th>使用位置</th><th>來源作品</th><th>授權／備註</th></tr></thead><tbody id="previewCredits"></tbody></table></div>
+  </section>
+  <section class="section wrap" aria-labelledby="sTitle">
+    <h2 id="sTitle">資料來源</h2>
+    <ol id="sources" class="muted" style="padding-left:20px"></ol>
+  </section>
+  <section class="section wrap" aria-labelledby="aiTitle">
+    <h2 id="aiTitle">AI 使用紀錄</h2>
+    <div class="card">
+      <p style="margin-top:0">網站文字由組員撰寫；AI 圖像只用嚟重建相機已經影唔到嘅舊馬場畫面，並標示「AI 重建，非紀錄」。</p>
+      <div class="slot">每張 AI 圖需要記錄：參考來源、提示詞、初稿錯誤、人手修正。（待補）</div>
+      <div class="slot">網站框架同草稿文字曾以 AI 工具（Claude）協助整理；組員改寫及核實後，喺度說明 AI 協助範圍同小組嘅修改。（待補）</div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(() => {
+  const { D, $, esc } = window.MJPUI;
+  $('#media').innerHTML = D.media.map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td><td>${esc(m[3])}</td></tr>`).join('');
+  if (D.previewCredits && $('#previewCredits')) {
+    $('#previewCredits').innerHTML = D.previewCredits.map(p => `<tr><td><code>${esc(p[0])}</code></td><td>${esc(p[1])}</td><td>${p[4] ? `<a href="${esc(p[4])}" target="_blank" rel="noopener">${esc(p[2])} ↗</a>` : esc(p[2])}</td><td>${esc(p[3])}</td></tr>`).join('');
+  }
+  $('#sources').innerHTML = D.sources.map(([t, u]) => `<li style="margin-bottom:8px">${esc(t)} <a href="${esc(u)}" target="_blank" rel="noopener">連結 ↗</a></li>`).join('');
+})();
+</script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

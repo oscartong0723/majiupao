@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>馬場星空｜馬照跑</title>
+<meta name="description" content="橫跨五十年、24 顆香港賽馬傳奇星體與人物關係星象網，支援拖曳探索與縮放聚焦。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="stars">
+<main id="main" class="sky-main">
+  <!-- 全幅可拖曳縮放星象館關係網（24 顆香港賽馬星體） -->
+  <section class="sky-stage" id="skyStage" aria-label="24 顆名駒、練馬師同騎師互動星空關係網">
+    <!-- 動態深空銀河與視差星塵背景 -->
+    <canvas class="sky-dust" id="skyDust" aria-hidden="true"></canvas>
+
+    <!-- 頂部懸浮星象控制列 -->
+    <div class="sky-top">
+      <div class="sky-brand">
+        <span class="saddle">識</span>
+        <div>
+          <span class="sky-kicker">RACING GALAXY · 24 STARS</span>
+          <h1 class="sky-title">馬場星空</h1>
+        </div>
+      </div>
+
+      <div class="sky-controls">
+        <div class="sky-routes" id="routes" role="group" aria-label="導讀路線"></div>
+        <div class="sky-roles" id="roleFilter" role="group" aria-label="篩選身份">
+          <button type="button" data-role="all" aria-pressed="true">全部</button>
+          <button type="button" data-role="horse" aria-pressed="false">名駒</button>
+          <button type="button" data-role="trainer" aria-pressed="false">練馬師</button>
+          <button type="button" data-role="jockey" aria-pressed="false">騎師</button>
+        </div>
+        <input class="sky-search" id="search" type="search" placeholder="搜尋 24 顆星…" aria-label="搜尋人物或名駒">
+      </div>
+    </div>
+
+    <!-- 可自由拖曳與滾輪縮放嘅 24 星體星座 SVG -->
+    <svg id="starmap" class="sky-svg" viewBox="0 0 2280 1220" preserveAspectRatio="xMidYMid meet" role="group" aria-label="香港賽馬五十年人物與名駒關係星圖"></svg>
+
+    <!-- 導讀路線浮動解說卡 -->
+    <div class="sky-route-card" id="routeNote" aria-live="polite" hidden></div>
+
+    <!-- 左下角圖例與探索進度 -->
+    <div class="sky-legend">
+      <span><i style="background:#F2C94C"></i>訓練</span>
+      <span><i style="background:#24B865"></i>策騎</span>
+      <span><i style="background:#E64652"></i>騎轉練</span>
+      <span><i style="background:#3B6CFF"></i>傳承</span>
+      <span><i style="background:#4EA8DE"></i>馬王星軌</span>
+      <span class="sky-hint" id="skyProgress">已探索 0 / 24 顆星</span>
+    </div>
+
+    <!-- 右下角星空縮放與全景重置控制 -->
+    <div class="sky-zoom-dock" aria-label="星空縮放控制">
+      <button type="button" id="zoomOut" title="縮小">−</button>
+      <span id="zoomPct">100%</span>
+      <button type="button" id="zoomIn" title="放大">+</button>
+      <button type="button" id="resetView" class="sky-zoom-reset" title="重設全景">↺ 全景</button>
+    </div>
+
+    <!-- 置中寬版名駒血統與人物檔案視窗（電腦網頁端聚焦閱讀，取代右側窄欄） -->
+    <div class="sky-modal-backdrop" id="starDrawer" hidden role="dialog" aria-modal="true" aria-live="polite">
+      <article class="sky-modal">
+        <button class="drawer-close sky-modal-close" type="button" id="closeStar" aria-label="關閉檔案">×</button>
+        <div class="sky-modal-body" id="profile"></div>
+      </article>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/stars.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

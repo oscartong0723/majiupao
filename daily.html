@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日一貼｜馬照跑</title>
+<meta name="description" content="每日撕一張香港跑馬文化冷知識日曆，集齊七張解鎖專屬手機桌布。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="daily">
+<main id="main" class="alm-main">
+  <!-- 全幅香港馬場撕頁日曆舞台（零卡片模板、單一焦點） -->
+  <section class="alm-stage" id="almStage" data-torn="false" aria-label="每日一貼撕頁日曆">
+    <div class="alm-bg" aria-hidden="true">
+      <img src="media/preview/hv-night-wide.jpg" alt="">
+    </div>
+
+    <!-- 頂部極簡狀態列：左側標題編號 ＋ 右側 7 張集卡進度／桌布解鎖 -->
+    <div class="alm-top">
+      <div class="alm-title-group">
+        <span class="saddle">玩</span>
+        <span class="alm-kicker">DAILY ALMANAC · 每日一貼</span>
+        <span class="alm-counter" id="almCounter">No. 001 / 020</span>
+      </div>
+      <div class="alm-collect-bar">
+        <span class="alm-collect-lbl" id="collectLabel">集卡 0 / 7</span>
+        <div class="alm-pips" id="collect" aria-label="已收集卡數"></div>
+        <button class="alm-wall-btn" type="button" id="wallpaper" hidden>下載獎勵桌布</button>
+      </div>
+    </div>
+
+    <!-- 舞台正中央：實體質感香港馬場撕頁日曆 -->
+    <div class="alm-center">
+      <button class="alm-nav-arrow" type="button" id="prevCard" aria-label="上一張日曆">‹</button>
+
+      <div class="alm-rig">
+        <!-- 金屬壓條＋鉚釘 -->
+        <div class="alm-clamp" aria-hidden="true">
+          <span class="alm-rivet"></span>
+          <span class="alm-clamp-text">MA JIU PAO · HK RACING ALMANAC</span>
+          <span class="alm-rivet"></span>
+        </div>
+        <!-- 撕頁容器（底層答案 ＋ 表層可向下撕裂紙頁） -->
+        <div class="alm-deck" id="tearWrap"></div>
+      </div>
+
+      <button class="alm-nav-arrow" type="button" id="nextCard" aria-label="下一張日曆">›</button>
+    </div>
+
+    <!-- 撕開後才浮現嘅精簡操作列（資訊減負：未撕開前只顯示極簡撕開提示） -->
+    <div class="alm-actions" id="almActions">
+      <button class="alm-primary-btn" type="button" id="tearBtn">向下拉或點此撕開</button>
+      <div class="alm-post-acts" id="postActs" hidden>
+        <button class="alm-primary-btn" type="button" id="nextAfterTear">下一張 →</button>
+        <button class="alm-ghost-btn" type="button" id="saveCard">儲入馬票簿</button>
+        <div class="alm-share-wrap">
+          <button class="alm-ghost-btn" type="button" id="shareToggle" aria-expanded="false">分享 ▾</button>
+          <div class="alm-share-menu" id="shareMenu" hidden>
+            <button type="button" id="shareStory">IG Story (9:16)</button>
+            <button type="button" id="sharePost">IG Post (4:5)</button>
+            <button type="button" id="copyLink">複製連結</button>
+          </div>
+        </div>
+        <button class="alm-icon-btn" type="button" id="reTear" title="蓋返好再撕一次">↺</button>
+      </div>
+    </div>
+
+    <!-- 底部極簡 20 日捲軸 -->
+    <div class="alm-dock">
+      <div class="alm-ribbon" id="wall" role="tablist" aria-label="20 日冷知識日曆"></div>
+    </div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/daily.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

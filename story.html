@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>馬場故事｜馬照跑</title>
+<meta name="description" content="香港賽馬六個階段、跑馬地同沙田兩個馬場、五項主要賽事。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="story">
+<main id="main">
+  <header class="min-hero">
+    <div>
+      <p class="kicker" style="margin-bottom:8px"><span class="saddle">識</span>Track Stories</p>
+      <h1>馬場故事</h1>
+    </div>
+    <p class="tagline">1846 — 2026 · 百年快活谷與沙田</p>
+  </header>
+
+  <!-- 1. 全螢幕年代影像切換舞台（取代 6 張卡片） -->
+  <section class="era-stage" id="eraStage" aria-label="香港賽馬六個歷史階段">
+    <div class="era-bg" id="eraBg"></div>
+    <div class="era-watermark" id="eraWatermark" aria-hidden="true">1846</div>
+    <div class="era-hud">
+      <div class="era-note-drawer" id="eraNote" hidden></div>
+      <div class="era-title-row">
+        <div>
+          <span class="era-yr" id="eraYr">01 / 06 · 1846</span>
+          <h2 id="eraTitle">開埠初期</h2>
+        </div>
+        <button class="info-toggle" type="button" id="eraToggle" aria-expanded="false">展開故事 +</button>
+      </div>
+      <div class="era-rail" id="eraRail" role="tablist" aria-label="歷史年代"></div>
+    </div>
+  </section>
+
+  <!-- 2. 可拖曳左右分屏對比：跑馬地 vs 沙田（取代 2 張對比卡片） -->
+  <section class="split-wrap" aria-label="跑馬地同沙田對比">
+    <div class="split-stage" id="splitStage" tabindex="0" role="slider" aria-label="拖曳比較跑馬地夜馬與沙田日馬" aria-valuemin="10" aria-valuemax="90" aria-valuenow="50">
+      <div class="split-bar">
+        <span class="chip">拖曳中線對比兩個馬場</span>
+        <button class="info-toggle" type="button" id="specToggle" aria-expanded="false">詳細對比 +</button>
+      </div>
+      <div class="split-pane split-right" id="splitRight"></div>
+      <div class="split-pane split-left" id="splitLeft"></div>
+      <div class="split-label left"><span>WED NIGHT · 新手首選</span><h3>跑馬地</h3></div>
+      <div class="split-label right"><span>WEEKEND · 國際大賽</span><h3>沙田</h3></div>
+      <div class="split-divider" aria-hidden="true"><div class="split-handle">◀ ▶</div></div>
+    </div>
+    <div class="split-specs" id="splitSpecs" hidden></div>
+  </section>
+
+  <!-- 3. 動態懸浮影像索引：五項大賽（取代 5 張網格卡片） -->
+  <section class="race-index-wrap" aria-labelledby="raceTitle">
+    <div class="race-index-head">
+      <h2 id="raceTitle">一年之中嘅大日子</h2>
+      <span class="note">移上預覽・點擊展開</span>
+    </div>
+    <div class="race-index" id="races"></div>
+    <div class="race-float-preview" id="raceFloat" aria-hidden="true"><img src="" alt=""></div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/story.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

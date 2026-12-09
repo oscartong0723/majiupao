@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>馬照跑｜像素賽馬引擎</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-phase="preview">
+<div class="mjp-game" id="gameRoot">
+  <div class="viewport" id="viewport">
+    <canvas id="raceCanvas" aria-label="等距像素賽馬畫面"></canvas>
+
+    <!-- 電視台實況頂部資訊條（僅開跑時出現，賽前保持畫面乾淨） -->
+    <div class="overlay-top" id="overlayTop">
+      <div class="track-pill" id="trackPill">
+        <span class="dot"></span>
+        <span id="trackLabel">跑馬地夜馬 · 1200m</span>
+        <span class="race-clock" id="raceClock" hidden>0:00.00</span>
+        <span class="dist-left" id="distLeft" hidden></span>
+      </div>
+      <div class="gauge" id="gauge" aria-hidden="true">
+        <div class="gauge-bar">
+          <div class="gauge-bend" id="gaugeBend"></div>
+          <div class="gauge-finish"></div>
+          <div class="gauge-dots" id="gaugeDots"></div>
+        </div>
+      </div>
+      <button class="sfx-btn" id="sfxBtn" type="button" aria-pressed="false" title="切換賽事音效">靜音</button>
+    </div>
+
+    <!-- 關鍵旁述浮層（僅在比賽關鍵時刻浮現） -->
+    <div class="caption-pill" id="captionPill" hidden>
+      <p class="caption" id="caption">準備入閘</p>
+    </div>
+
+    <!-- 倒數大字與衝線閃光 -->
+    <div class="countdown" id="countdown" hidden></div>
+    <div class="photo-tag" id="photoTag" hidden>PHOTO FINISH · 衝線</div>
+    <div class="flash" id="flash"></div>
+
+    <!-- 香港電視台風格底部即時走位綵衣列（僅比賽進行中浮現於草地最下緣） -->
+    <div class="tv-order-wrap" id="tvOrderWrap" aria-label="即時走位">
+      <div class="tv-order-meta">
+        <button type="button" class="cam-pill" id="camPill">📷 領放群（點綵衣追蹤）</button>
+      </div>
+      <div class="tv-order" id="ranks" role="list"></div>
+    </div>
+
+    <!-- 獨立開啟 game/index.html 時的極簡試玩控制 -->
+    <div class="standalone-ctrls" id="standaloneCtrls">
+      <button class="mini-btn" id="switchTrackBtn" type="button">切換沙田日馬</button>
+      <button class="mini-btn primary" id="playSoloBtn" type="button">開閘試跑</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="engine.js"></script>
+</body>
+</html>

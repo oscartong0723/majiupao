@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落場：新手教學賽｜馬照跑</title>
+<meta name="description" content="零真錢互動賽馬文化教學賽：附實景聚光燈新手引導，體驗跑馬地夜馬與沙田日馬，用白話讀懂賽果與抽水原理。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="play">
+<main id="main" class="bc-main">
+  <!-- 三幕式清晰佈局：Act 1 分區清晰（頂欄＋獨立預覽畫面＋底部控制台）；Act 2 開閘自動全屏直播；Act 3 聚焦白話結算 -->
+  <section class="bc-stage bc-clean" id="bcStage" data-act="pick" aria-label="落場教學賽">
+    <!-- 頂部清晰導覽條（唔遮擋草地畫面；開閘後自動收起） -->
+    <header class="bc-header-bar">
+      <div class="bc-header-left">
+        <span class="bc-step-pill">步驟 1</span>
+        <div class="bc-lessons" id="lessonTabs" role="tablist" aria-label="教學賽課堂"></div>
+      </div>
+      <div class="bc-top-right">
+        <div class="track-switch" id="trackSwitch" role="group" aria-label="切換賽道">
+          <button type="button" data-track="happy-valley" aria-pressed="true">跑馬地夜馬</button>
+          <button type="button" data-track="shatin" aria-pressed="false">沙田日馬</button>
+        </div>
+        <div class="bc-chips" title="免費虛擬體驗籌碼">
+          <span class="bc-chips-lbl">體驗籌碼</span>
+          <strong id="chips">0</strong>
+          <button class="bc-chips-rst" type="button" id="resetChips" title="重置虛擬籌碼">↺</button>
+        </div>
+        <button class="bc-rule-btn" type="button" id="ruleToggle" aria-expanded="false">? 互動導覽</button>
+      </div>
+    </header>
+
+    <!-- 中央賽馬實況畫面（Act 1 零遮擋預覽；Act 2 自動撐滿全屏直播！） -->
+    <div class="bc-viewport-area">
+      <div class="bc-canvas-wrap" id="stageBody"></div>
+    </div>
+
+    <!-- 第一幕底部清晰控制台（唔再壓喺草地上；開閘即自動收起！） -->
+    <div class="bc-console" id="bcSlip">
+      <div class="bc-console-top">
+        <div class="bc-slip-guide">
+          <span class="bc-step-pill">步驟 2</span>
+          <p class="bc-pick-hint" id="pickHint"></p>
+        </div>
+        <div class="bc-mode-row" id="modeToggle" hidden></div>
+        <span class="bc-next-cue" id="stepCue">👈 請喺下面點選 1 匹心水馬</span>
+      </div>
+
+      <div class="bc-console-body">
+        <div class="bc-runners" id="runnerPick" role="group" aria-label="選擇馬匹"></div>
+        <div class="bc-action-panel" id="actionPanel">
+          <div class="bc-selected-box" id="selectedBox">
+            <span class="bc-sel-lbl">步驟 3 · 準備起跑</span>
+            <strong id="selectedSummary">尚未揀馬</strong>
+          </div>
+          <div class="bc-stake-row">
+            <span class="bc-act-lbl">體驗籌碼</span>
+            <div class="bc-stake" id="stake" aria-label="投入籌碼"></div>
+          </div>
+          <button class="bc-start-btn" type="button" id="startBtn">▶ 開閘起跑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 實景聚光燈新手導覽浮層（直接高亮頁面上嘅真實元件！） -->
+    <div class="bc-tour-mask" id="onboardOverlay" hidden aria-live="polite">
+      <div class="bc-tour-card" id="onboardCard" role="dialog" aria-label="互動新手導覽"></div>
+    </div>
+
+    <!-- 隱藏保留給相容舊引用的空容器 -->
+    <div id="rulePop" hidden><div id="guide"></div></div>
+
+    <!-- 第三幕：新手友善賽果解說與文化結算面板 -->
+    <div class="bc-settlement" id="result" aria-live="polite" hidden></div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/pages/play.js"></script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>

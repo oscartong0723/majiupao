@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>關於我們｜馬照跑</title>
+<meta name="description" content="馬照跑係 JOUR460 小組專題：用可以玩嘅方式，降低年輕人認識香港跑馬文化嘅門檻。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="about">
+<main id="main">
+  <header class="page-hero wrap">
+    <p class="kicker"><span class="saddle">★</span>About Us</p>
+    <h1>關於我們</h1>
+    <p class="lead">「馬照跑」取自「馬照跑、舞照跳」。跑馬文化一直都在，每個星期照常上演；我哋希望新一代都可以用自己嘅方式「照跑」。</p>
+  </header>
+  <section class="wrap grid g2">
+    <div class="card"><p class="kicker" style="margin-bottom:6px">使命 Mission</p><p style="margin:0">以可以「玩」嘅方式，降低年輕人認識香港跑馬文化嘅門檻：睇得明術語、睇穿賭局、敢自己行入馬場。</p></div>
+    <div class="card"><p class="kicker" style="margin-bottom:6px">願景 Vision</p><p style="margin:0">令「去一次快活谷」成為年輕人同旅客認識香港嘅一個入口，而跑馬被理解為文化，唔只係賭博。</p></div>
+  </section>
+  <section class="section wrap" aria-labelledby="teamTitle">
+    <h2 id="teamTitle">團隊</h2>
+    <p class="sub">組員名同像素頭像待補。</p>
+    <div class="grid g3" id="team"></div>
+  </section>
+</main>
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(() => {
+  const { D, $, esc, horseSVG } = window.MJPUI;
+  const silks = ['#E63946', '#2F5DFF', '#22B45A', '#FFD23F', '#9B5DE5', '#F77F00'];
+  $('#team').innerHTML = D.team.map((t, i) => `<article class="card" style="display:flex;gap:14px;align-items:flex-start"><div style="width:64px;flex:none">${horseSVG({ silk: silks[i], cap: '#F3F0E6' })}</div>
+    <div><p class="note" style="margin:0">組員 ${i + 1}：待補</p><h3 style="margin:2px 0 4px;font-size:18px">${esc(t[0])}</h3><p class="muted" style="margin:0;font-size:15px">${esc(t[1])}</p></div></article>`).join('');
+})();
+</script>
+<script src="assets/i18n-packs.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/motion.js"></script>
+</body>
+</html>
