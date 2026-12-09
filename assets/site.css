@@ -4408,3 +4408,66 @@ time {
 .mjp-cursor.show {
   opacity: 1;
 }
+
+/* ==========================================================================
+   SHA TIN FIELD SHOOT SHOWCASE (Guide & About Original Footage Grid)
+   ========================================================================== */
+.field-grid {
+  display: grid;
+  gap: 18px;
+}
+.field-grid.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field-grid.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field-card {
+  margin: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)), var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color .22s, transform .24s var(--ease);
+}
+.field-card:hover {
+  border-color: rgba(242, 201, 76, 0.42);
+  transform: translateY(-2px);
+}
+.field-card video,
+.field-card img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: #07080B;
+}
+.field-card figcaption {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field-card figcaption strong {
+  font-family: var(--display);
+  font-size: 16px;
+  color: var(--wh);
+}
+.field-card figcaption .note {
+  margin: 0;
+  font-size: 12.5px;
+}
+.field-tag {
+  align-self: flex-start;
+  font-family: var(--num);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(242, 201, 76, 0.14);
+  border: 1px solid rgba(242, 201, 76, 0.35);
+  color: var(--yel);
+}
+@media (max-width: 860px) {
+  .field-grid.g2,
+  .field-grid.g3 { grid-template-columns: 1fr; }
+}

@@ -20,8 +20,8 @@ window.MJP = {
   groups: [
     { id: 'play', label: '玩', en: 'Play', img: 'media/preview/race-ijc.jpg', pages: [['play', '落場', '教學賽＋虛擬籌碼'], ['daily', '每日一貼', '撕日曆冷知識']] },
     { id: 'learn', label: '識', en: 'Learn', img: 'media/preview/hv-crowd-night.jpg', pages: [['story', '馬場故事', '歷史・兩個馬場・大賽'], ['stars', '馬場星空', '人物關係圖'], ['voices', '馬場聲音', '採訪地圖']] },
-    { id: 'go', label: '去', en: 'Go', img: 'media/preview/guide-tram.jpg', pages: [['guide', '入場指南', '整你嘅入場卡']] },
-    { id: 'shop', label: '買', en: 'Shop', img: 'media/preview/tl-1971.jpg', pages: [['shop', '概念商店', '綵衣 T 恤']] }
+    { id: 'go', label: '去', en: 'Go', img: 'media/shatin/grandstand-dusk.jpg', pages: [['guide', '入場指南', '整你嘅入場卡']] },
+    { id: 'shop', label: '買', en: 'Shop', img: 'media/shatin/paddock-grey.jpg', pages: [['shop', '概念商店', '綵衣 T 恤']] }
   ],
 
   // 首頁四支途程柱
@@ -92,20 +92,20 @@ window.MJP = {
     { year: '1846', title: '開埠初期', text: '跑馬地舉行首場賽馬，以外籍人士社交活動為主。', scene: 'early', img: 'media/preview/tl-1846.jpg', archival: true, verify: false, src: 'Wikimedia Commons (Public Domain)' },
     { year: '1884', title: '賽馬會成立', text: '香港賽馬會成立，賽馬仍屬業餘性質。', scene: 'club', img: 'media/preview/tl-1884.jpg', archival: true, verify: true, src: 'Wikimedia Commons (Public Domain)' },
     { year: '1918', title: '馬棚大火', text: '跑馬地看台失火，成為城市災難同集體記憶。', scene: 'fire', img: 'media/preview/tl-1918.jpg', archival: true, verify: true, src: 'Wikimedia Commons (Public Domain)' },
-    { year: '1971', title: '職業化', text: '由業餘賽馬轉為職業賽馬。', scene: 'pro', img: 'media/preview/tl-1971.jpg', verify: true, src: '參考圖：Ricky Kwok (CC BY-SA 4.0)' },
-    { year: '1978', title: '沙田馬場啟用', text: '賽馬由港島擴展到新市鎮，形成週三夜馬、週末日馬嘅格局。', scene: 'shatin', img: 'media/preview/course-st.jpg', verify: true, src: '參考圖：WiNG (CC BY-SA 3.0)' },
+    { year: '1971', title: '職業化', text: '由業餘賽馬轉為職業賽馬，並於 1977 年發出最後一張傳統大馬票。', scene: 'pro', img: 'media/shatin/vintage-ticket-1977.jpg', verify: false, src: '小組沙田馬場實拍・1977「最後馬票」展品（2026-12）' },
+    { year: '1978', title: '沙田馬場啟用', text: '賽馬由港島擴展到新市鎮，形成週三夜馬、週末日馬嘅格局。', scene: 'shatin', img: 'media/shatin/shatin-sunset-wide.jpg', verify: false, src: '小組沙田馬場實拍（2026-12）' },
     { year: '2000s', title: '國際化', text: '名駒出征海外；2024/25 馬季內地旅客入場約 19.6 萬人次。', scene: 'world', img: 'media/preview/race-hkir.jpg', verify: false, src: 'The Straight, 2025；參考圖：Will629 (CC BY 4.0)' }
   ],
   courses: [
     { name: '跑馬地', tag: '新手首選', first: true, img: 'media/preview/hero-hv-night.jpg', rows: [['幾時', '星期三晚（夜馬）'], ['入場人次 2024/25', '全季約 54.8 萬（The Straight, 2025）'], ['氣氛', '市區夜生活感，有 Happy Wednesday 主題夜'], ['網站重點', '入場指南首選；馬場聲音地圖']] },
-    { name: '沙田', tag: '大賽日去', first: false, img: 'media/preview/course-st.jpg', rows: [['幾時', '週末及公眾假期日間'], ['入場人次 2024/25', '每個賽馬日平均約 22,900（The Straight, 2025）'], ['氣氛', '規模較大，國際大賽同名駒多數喺度出賽'], ['網站重點', '大賽日提示；名駒同賽事介紹']] }
+    { name: '沙田', tag: '大賽日去', first: false, img: 'media/shatin/shatin-sunset-wide.jpg', rows: [['幾時', '週末及公眾假期日間'], ['入場人次 2024/25', '每個賽馬日平均約 22,900（The Straight, 2025）'], ['氣氛', '規模較大，國際大賽同名駒多數喺度出賽'], ['網站重點', '大賽日提示；名駒同賽事介紹']] }
   ],
   races: [
     { name: '國際騎師錦標賽', month: '12 月', course: '跑馬地', img: 'media/preview/race-ijc.jpg', text: '世界各地頂尖騎師同場較量，夜馬氣氛最濃嘅一晚。' },
-    { name: '香港國際賽事', month: '12 月', course: '沙田', img: 'media/preview/race-hkir.jpg', text: '全年焦點，多項國際一級賽同日舉行。' },
+    { name: '香港國際賽事', month: '12 月', course: '沙田', img: 'media/shatin/finish-arch-gallop.jpg', text: '全年焦點，多項國際一級賽同日舉行。' },
     { name: '農曆新年賽馬日', month: '正月', course: '沙田', img: 'media/preview/race-cny.jpg', text: '節日傳統，唔少家庭一年只去呢一次。' },
     { name: '香港打吡大賽', month: '3 月', course: '沙田', img: 'media/preview/race-derby.jpg', text: '只限四歲馬參加，每匹馬一生只有一次機會。' },
-    { name: '冠軍賽馬日', month: '4 月', course: '沙田', img: 'media/preview/race-champ.jpg', text: '多項一級賽同日舉行，馬季後段嘅高潮。' }
+    { name: '冠軍賽馬日', month: '4 月', course: '沙田', img: 'media/shatin/shatin-twilight-screen.jpg', text: '多項一級賽同日舉行，馬季後段嘅高潮。' }
   ],
 
   // ---------- 馬場星空（24 顆香港賽馬傳奇星體 × 35+ 跨年代關係網；史料數據供組員覆核） ----------
@@ -487,7 +487,7 @@ window.MJP = {
     {
       id: 'stand', label: '看台', x: 34, y: 18, who: '老馬迷 · 陳伯（70 歲）',
       status: '示範草稿・待換真實受訪原聲',
-      photo: 'media/preview/guide-screen.jpg',
+      photo: 'media/shatin/crowd-screen.jpg',
       audio: 'media/preview/ambience-night.wav',
       audioNote: '快活谷看台夜場環境聲（待換受訪者原聲）',
       quote: '「以前七十年代睇『祿怡』，成個看台企滿人叫到拆天。其實入場唔一定要賭大錢，買十蚊二十蚊當買張戲飛，最過癮係同隔籬唔識嘅人一齊嗌衝線！」',
@@ -496,7 +496,7 @@ window.MJP = {
     {
       id: 'turf', label: '草地', x: 50, y: 64, who: '年輕馬迷 · Kiki（23 歲）',
       status: '示範草稿・待換真實受訪原聲',
-      photo: 'media/preview/hv-night-wide.jpg',
+      photo: 'media/shatin/paddock-wide.jpg',
       audio: 'media/preview/ambience-night.wav',
       audioNote: '跑道邊草地歡呼環境聲（待換受訪者原聲）',
       quote: '「第一次禮拜三放工跟朋友入快活谷，先發現原來十蚊入場費就可以喺港島高樓包圍下聽 Live Band、近距離睇馬衝刺，影相仲靚過好多打卡點！」',
@@ -505,7 +505,7 @@ window.MJP = {
     {
       id: 'gate', label: '入口', x: 85, y: 94, who: '馬場攝影師／工作人員',
       status: '示範草稿・待換真實受訪原聲',
-      photo: 'media/preview/guide-gate.jpg',
+      photo: 'media/shatin/entry-turnstiles.jpg',
       audio: 'media/preview/ambience-night.wav',
       audioNote: '入場閘口現場環境聲（待換受訪者原聲）',
       quote: '「觀眾睇到嘅係衝線嗰一分鐘，但背後由清晨五點晨操、馬房照料、草地保養到檢疫運輸，每匹馬出賽背後至少有十幾個人默默配合。」',
@@ -514,7 +514,7 @@ window.MJP = {
     {
       id: 'kiosk', label: '啤酒園', x: 15, y: 94, who: 'Happy Wednesday 餐飲檔主',
       status: '示範草稿・待換真實受訪原聲',
-      photo: 'media/preview/hero-hv-night.jpg',
+      photo: 'media/shatin/grandstand-dusk.jpg',
       audio: 'media/preview/ambience-night.wav',
       audioNote: '啤酒園熱鬧夜色環境聲（待換受訪者原聲）',
       quote: '「每逢禮拜三夜馬，來自世界各地嘅旅客同中環上班族都會迫滿啤酒園，呢度已經變成香港獨一無二嘅星期三夜市文化。」',
@@ -535,10 +535,10 @@ window.MJP = {
     watch: '開跑前去看台邊睇馬匹出場；第一次去建議淨係睇，唔使落注'
   },
   guideSteps: [
-    { step: '01', title: '搭電車或港鐵到達', img: 'media/preview/guide-tram.jpg', desc: '由銅鑼灣港鐵站步行約 15 分鐘，或者直接搭叮叮到「跑馬地總站」落車就到。' },
-    { step: '02', title: '公眾席入口入場', img: 'media/preview/guide-gate.jpg', desc: '年滿 18 歲帶同身份證明文件，公眾席入場費 HK$10（可用八達通）。' },
-    { step: '03', title: '睇大屏幕同馬匹出場', img: 'media/preview/guide-screen.jpg', desc: '開跑前十幾分鐘馬匹會喺沙圈亮相，大屏幕會顯示檔位、賠率同出賽時間。' },
-    { step: '04', title: '感受快活谷夜馬氣氛', img: 'media/preview/hv-night-wide.jpg', desc: '站喺草地跑道邊感受衝線一刻嘅馬蹄聲同歡呼聲，唔落注一樣好玩。' }
+    { step: '01', title: '搭電車或港鐵到達', img: 'media/preview/guide-tram.jpg', desc: '去跑馬地可由銅鑼灣步行 15 分鐘或搭電車；去沙田可於賽馬日乘港鐵東鐵綫直達「馬場站」。' },
+    { step: '02', title: '公眾席入口入場', img: 'media/shatin/entry-turnstiles.jpg', desc: '年滿 18 歲帶同身份證明文件，公眾席入場費 HK$10（八達通一嘟即入閘）。' },
+    { step: '03', title: '睇大屏幕同馬匹出場', img: 'media/shatin/crowd-screen.jpg', desc: '開跑前十幾分鐘馬匹會喺沙圈亮相，場內巨型大屏幕會實時顯示檔位、賠率同出賽時間。' },
+    { step: '04', title: '感受賽道邊衝線氣氛', img: 'media/shatin/finish-arch-gallop.jpg', desc: '站喺草地跑道邊感受衝過黃色終點拱門一刻嘅馬蹄聲同歡呼聲，唔落注一樣好玩。' }
   ],
 
   // ---------- 概念商店 ----------
@@ -562,7 +562,8 @@ window.MJP = {
   ],
   // 預覽階段使用之 Wikimedia Commons 開放授權素材清單（日後替換自家實拍時逐項刪改即可）
   previewCredits: [
-    ['media/preview/hv-night-wide.jpg', '首頁夜景背景、馬場聲音、入場指南', 'TypeZero · Happy Valley Racecourse-001.jpg', 'CC BY-SA 4.0（預覽參考，待換自家實拍）', 'https://commons.wikimedia.org/wiki/File:Happy_Valley_Racecourse-001.jpg'],
+    ['media/shatin/*（12 張實拍相片＋3 段現場短片）', '首頁、馬場故事（沙田／馬票展品）、入場指南、馬場聲音、關於我們實錄', 'JOUR460 小組沙田馬場實地拍攝（2026-12）', '小組原創實拍素材（All Rights Reserved）', ''],
+    ['media/preview/hv-night-wide.jpg', '首頁快活谷夜色背景', 'TypeZero · Happy Valley Racecourse-001.jpg', 'CC BY-SA 4.0（預覽參考）', 'https://commons.wikimedia.org/wiki/File:Happy_Valley_Racecourse-001.jpg'],
     ['media/preview/hero-hv-night.jpg', '馬場故事（跑馬地）、馬場聲音', 'ClarkSui · HappyValleyRacetrackatNightHongKong.JPG', 'CC BY-SA 3.0（預覽參考，待換自家實拍）', 'https://commons.wikimedia.org/wiki/File:HappyValleyRacetrackatNightHongKong.JPG'],
     ['media/preview/hv-crowd-night.jpg', '首頁「識」分組卡（香港夜景鳥瞰）', 'lumoplank · Hong Kong, Part 3 - HongKong8648.jpg', 'CC0（預覽參考）', 'https://commons.wikimedia.org/wiki/File:Hong_Kong,_Part_3_-_HongKong8648.jpg'],
     ['media/preview/tl-1846.jpg', '馬場故事 1846 歷史時間線', 'Happy Valley Racecourse c1860s.jpg', 'Public Domain（歷史檔案）', 'https://commons.wikimedia.org/wiki/File:Happy_Valley_Racecourse_c1860s.jpg'],
@@ -579,7 +580,7 @@ window.MJP = {
   // 媒體清單：每完成一件就改 status 同填來源／授權
   media: [
     ['1(a)', '快活谷夜景背景', '影片／相片', '現用開放授權賽馬與夜景相片預覽（待換自家實拍影片）'], ['1(c)', '遊戲預告片', '影片', '待剪輯'], ['2(a)', '「一場賽事點運作」動畫', '動畫', '待製作'],
-    ['5(b)', '受訪者影片 ×3、原聲 ×4、文稿 ×4', '影片／音訊／文字', '現用參考相片、示範金句與環境聲預覽（待採訪替換）'], ['6(b)', '夜馬一晚 vlog', '影片', '待拍攝'], ['6(c)', '入場程序實拍 ×4', '相片', '現用開放授權實景相片預覽（待換自家實拍）'],
+    ['5(b)', '受訪者影片 ×3、原聲 ×4、文稿 ×4', '影片／音訊／文字', '現用小組沙田實拍相片、示範金句與環境聲預覽（待採訪替換）'], ['6(b)', '沙田馬場實地短片 ×3（衝線／黃昏／沙圈綵衣）', '影片', '已完成（小組 2026-12 沙田實拍，已嵌入首頁、入場指南及關於我們）'], ['6(c)', '入場程序實拍 ×4', '相片', '已完成（已換上小組沙田入閘機、大屏幕、沙圈及衝線實拍）'],
     ['3(a)', '每日一貼插畫 ×20', '插畫', '已完成 20 張冷知識草稿與向量圖示'], ['4(b)', '馬場星空人物肖像', '相片／插畫', '24 顆星體（現配 19 位開放授權參考相片＋5 顆星芒徽章）'], ['3(b)', '舊跑馬地歷史畫面', '檔案／AI 圖', '現配 1860s–1918 公有領域歷史檔案相片'],
     ['—', '像素賽馬遊戲', '互動', '64×64 獨立精靈 8 方向像素美術重製（跑馬地夜馬／沙田日馬雙賽道），已接駁落場頁']
   ],

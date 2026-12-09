@@ -52,7 +52,8 @@
         </div>`
       : '';
 
-    $('#voicePanel').innerHTML = `${s.photo ? `<div class="voice-photo"><img src="${esc(s.photo)}" alt="${esc(s.label)}參考現場"><span class="ref-tag">預覽參考現場</span></div>` : ''}
+    const photoTag = s.photo && s.photo.startsWith('media/shatin/') ? '小組沙田實拍' : '預覽參考現場';
+    $('#voicePanel').innerHTML = `${s.photo ? `<div class="voice-photo"><img src="${esc(s.photo)}" alt="${esc(s.label)}現場實景"><span class="ref-tag">${photoTag}</span></div>` : ''}
       <p class="kicker" style="margin:0"><span class="saddle">0${i + 1}</span>${esc(s.label)}</p>
       <h2 style="font-family:var(--display);font-weight:700;font-size:24px;margin:6px 0 4px">${esc(s.who)}</h2>
       <p class="note" style="margin:0 0 12px">${esc(s.status)}</p>

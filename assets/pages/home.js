@@ -3,12 +3,12 @@
   'use strict';
   const { D, $, $$, esc, store, reduced, horseSVG, sfx } = window.MJPUI;
 
-  // ---------- 1. 四幕背景視覺層（首屏即時呈現香港奔騰賽馬，緊接快活谷夜色） ----------
+  // ---------- 1. 四幕背景視覺層（奔騰賽馬 → 沙田黃昏實拍影片 → 快活谷夜色 → 沙田終點衝線實拍） ----------
   const layers = [
     { src: 'media/preview/race-ijc.jpg', origin: '58% 42%', zoomFrom: 1.04, zoomTo: 1.18 },
-    { src: 'media/preview/hv-crowd-night.jpg', origin: '26% 78%', zoomFrom: 1.04, zoomTo: 1.24 },
+    { src: 'media/shatin/shatin-sunset-wide.jpg', video: 'media/shatin/sunset-loop.mp4', poster: 'media/shatin/shatin-sunset-wide.jpg', origin: '50% 52%', zoomFrom: 1.03, zoomTo: 1.14 },
     { src: D.config.heroImage || 'media/preview/hv-night-wide.jpg', video: D.config.heroVideo, poster: D.config.heroPoster, origin: '50% 52%', zoomFrom: 1.12, zoomTo: 1.0 },
-    { src: 'media/preview/race-hkir.jpg', origin: '50% 45%', zoomFrom: 1.08, zoomTo: 1.0 }
+    { src: 'media/shatin/finish-arch-gallop.jpg', origin: '50% 45%', zoomFrom: 1.08, zoomTo: 1.0 }
   ];
 
   $('#cineLayers').innerHTML = layers.map((l, i) => {
